@@ -1,7 +1,6 @@
-// Ce fichier contient les routes liées aux comptes :
-//   POST /api/auth/register  -> créer un compte étudiant
-//   POST /api/auth/login     -> se connecter
-//   GET  /api/auth/me        -> récupérer son propre profil
+// POST /api/auth/register : créer un compte étudiant
+// POST /api/auth/login :  se connecter
+// GET  /api/auth/me : récupérer son propre profil
 
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
@@ -13,41 +12,40 @@ import { verifierConnexion } from './controleAcces.js';
 const routeur = Router();
 
 // Anti force brute : 10 tentatives de connexion maximum
-// par adresse IP toutes les 15 minutes
+// par adresse IP toutes les 15 minutes(en miliseconde )
 const limiteTentativesConnexion = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   message: { error: 'Trop de tentatives, réessayez plus tard' },
 });
 
-// Crée le jeton qui prouve que l'utilisateur est connecté.
-// Il contient son id et son rôle, et expire au bout de 2 heures.
+// Crée le token qui prouve que l'utilisateur est connecté.
+// Il contient son id de l'util en db et son rôle, il expire au bout de 2 heures.
 function creerJetonConnexion(utilisateur) {
   const informationsDuJeton = { id: utilisateur.id, role: utilisateur.role };
 
-  return jwt.sign(informationsDuJeton, process.env.JWT_SECRET, {
+  return jwt.sign(informationsDuJeton, process.env.JWT_SECRET, { // signe le token avec JWT_SECRET du .env
     expiresIn: '2h',
   });
 }
 
 // Retire le mot de passe (même haché) avant d'envoyer l'utilisateur au client
 function retirerMotDePasse(utilisateur) {
-  const { motDePasse, ...utilisateurSansMotDePasse } = utilisateur;
+  const { motDePasse, ...utilisateurSansMotDePasse } = utilisateur; // le mot de passe est enregistré dans la variable motDePass
   return utilisateurSansMotDePasse;
 }
 
-// Vérifie qu'une valeur est un texte qui n'est pas vide.
-// Le test "typeof" évite qu'un client envoie un objet ou un nombre à la place.
+// Vérifie que la valeur est un string et qu'il n'est pas vide
 function estTexteNonVide(valeur) {
   return typeof valeur === 'string' && valeur.trim() !== '';
 }
 
-// ---------- INSCRIPTION ----------
-routeur.post('/register', async (req, res) => {
+// Inscription 
+routeur.post('/register', async (req, res) => { // asynchrone pour eviter de ralentir l'execution du programme
   // Données envoyées par le formulaire d'inscription
   const { nom, prenom, email, motDePasse, classe, anneeBTS } = req.body;
 
-  // 1. Vérification des données reçues
+  // Vérif des données reçues
   const lesDonneesSontValides =
     estTexteNonVide(nom) &&
     estTexteNonVide(prenom) &&
@@ -56,81 +54,80 @@ routeur.post('/register', async (req, res) => {
     typeof motDePasse === 'string' &&
     motDePasse.length >= 8 &&
     motDePasse.length <= 72 && // 72 = longueur maximale acceptée par bcrypt
-    [1, 2].includes(anneeBTS); // BTS 1ère ou 2e année
+    [1, 2].includes(anneeBTS); // L'année de BTS ne peut être que 1 ou 2
 
   if (!lesDonneesSontValides) {
     return res.status(400).json({ error: 'Données invalides' });
   }
 
   try {
-    // 2. Création de l'utilisateur dans la base
-    const nouvelUtilisateur = await baseDeDonnees.utilisateur.create({
+    // Création de l'util dans la base
+    const nouvelUtilisateur = await baseDeDonnees.utilisateur.create({ // await utilisé pour attendre une promesse de connexion a la bdd
       data: {
-        nom: nom.trim(),
+        nom: nom.trim(), // trim() sert a retirer les espaces en début et fin de phrase
         prenom: prenom.trim(),
-        email: email.trim().toLowerCase(), // "Lea@test.fr" = "lea@test.fr"
+        email: email.trim().toLowerCase(), // toLowerCase() permet de mettre le texte en minuscule"MAIL@TEST.FR" = "mail@test.fr"
         classe: classe.trim(),
         anneeBTS,
-        motDePasse: await bcrypt.hash(motDePasse, 12), // jamais stocké en clair
+        motDePasse: await bcrypt.hash(motDePasse, 12), // hash le mdp
         role: 'ETUDIANT', // toujours étudiant, le client ne choisit jamais son rôle
       },
     });
 
-    // 3. On renvoie le jeton (utilisateur connecté d'office) et son profil
+    // On renvoie le token (utilisateur connecté d'office) et son profil
     res.status(201).json({
       token: creerJetonConnexion(nouvelUtilisateur),
       user: retirerMotDePasse(nouvelUtilisateur),
     });
   } catch (erreur) {
-    // P2002 est le code Prisma pour "cette valeur existe déjà" (ici : l'email)
+    // P2002 est le code Prisma si la valeur existe déja (le mail)
     if (erreur.code === 'P2002') {
       return res.status(409).json({ error: 'Email déjà utilisé' });
     }
 
-    // Toute autre erreur est inattendue : Express renverra une erreur 500
+    // Si autre erreur throw un code 500
     throw erreur;
   }
 });
 
-// ---------- CONNEXION ----------
+// Connexion
 routeur.post('/login', limiteTentativesConnexion, async (req, res) => {
   const { email, motDePasse } = req.body;
 
-  // 1. Vérification des données reçues
+  // Vérif des données
   if (!estTexteNonVide(email) || !estTexteNonVide(motDePasse)) {
     return res.status(400).json({ error: 'Données invalides' });
   }
 
-  // 2. Recherche de l'utilisateur par son email
-  const utilisateur = await baseDeDonnees.utilisateur.findUnique({
+  // Recherche de l'util en fonction de l'email
+  const utilisateur = await baseDeDonnees.utilisateur.findUnique({ // return un utilisateur en fonction de son mail
     where: { email: email.trim().toLowerCase() },
   });
 
-  // 3. Comparaison du mot de passe saisi avec le mot de passe haché en base
+  // Comparaison du mdp saisi avec le mdp en base
   const motDePasseCorrect =
-    utilisateur && (await bcrypt.compare(motDePasse, utilisateur.motDePasse));
+    utilisateur && (await bcrypt.compare(motDePasse, utilisateur.motDePasse)); // comme le mdp est hashé on hash le mdp saisi et on le compare avec celui en base
 
-  // Même message si l'email n'existe pas OU si le mot de passe est faux :
-  // on ne révèle pas quels emails sont inscrits
+  // renvoie une erreur si le mail ou le mdp est incorrect
   if (!motDePasseCorrect) {
     return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
   }
 
-  // 4. Connexion réussie : on renvoie le jeton et le profil
+  // Connexion réussie : on renvoie le token et le profil utilisateur
   res.json({
     token: creerJetonConnexion(utilisateur),
     user: retirerMotDePasse(utilisateur),
   });
 });
 
-// ---------- PROFIL DE L'UTILISATEUR CONNECTÉ ----------
-// verifierConnexion s'exécute avant : si le jeton est invalide, on n'arrive jamais ici
+// Profil de l'utilisateur
+// verifierConnexion s'exécute avant 
 routeur.get('/me', verifierConnexion, async (req, res) => {
   const utilisateur = await baseDeDonnees.utilisateur.findUnique({
     where: { id: req.utilisateurConnecte.id },
   });
 
-  // Cas rare : le compte a été supprimé alors que le jeton est encore valide
+  // si utilisateur n'existe pas et que le token est bon renvoie une erreur
   if (!utilisateur) {
     return res.status(401).json({ error: 'Utilisateur introuvable' });
   }

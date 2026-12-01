@@ -32,8 +32,10 @@ export async function appelerApi(chemin, options = {}) {
 
   // Les codes 400, 401, 409... : on transforme la réponse en erreur.
   // Le serveur envoie toujours le message dans le champ "error".
-  if (!reponse.ok) {
-    throw new Error(donnees?.error || 'Une erreur est survenue');
+    if (!reponse.ok) {
+    const erreur = new Error(donnees?.error || `Erreur du serveur (code ${reponse.status})`);
+    erreur.statut = reponse.status; // 401, 403, 404...
+    throw erreur;
   }
 
   return donnees;

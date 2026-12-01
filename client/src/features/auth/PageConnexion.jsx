@@ -33,7 +33,7 @@ export default function PageConnexion() {
       });
 
       enregistrerJeton(reponse.token);
-      naviguer('/');
+      naviguer('/mon-compte');
     } catch (erreur) {
       setMessageErreur(erreur.message);
     } finally {

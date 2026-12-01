@@ -2,7 +2,7 @@
 // Si personne n'est connecté, on renvoie vers la page de connexion.
 
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { appelerApi } from '../../lib/api.js';
 import { supprimerJeton } from '../../lib/session.js';
 
@@ -35,6 +35,7 @@ export default function PageAccueil() {
     <main>
       <h1>Bonjour {utilisateur.prenom} {utilisateur.nom}</h1>
       <p>Rôle : {utilisateur.role}</p>
+      {utilisateur.role === 'ETUDIANT' && <Link to="/mon-cv">Modifier mon CV</Link>}
       <button onClick={seDeconnecter}>Se déconnecter</button>
     </main>
   );

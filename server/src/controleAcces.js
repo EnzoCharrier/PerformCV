@@ -1,31 +1,30 @@
-// Ce fichier contient les "gardiens" qui décident si une requête a le droit
-// d'accéder à une route. On les place devant les routes à protéger.
+/* middleware qui vérifie que le client a le droit 
+   d'accéder à une route. On les place devant les routes à protéger.
+*/
 
-import jwt from 'jsonwebtoken';
+import jwt from 'jsonwebtoken'; // biblio de token
 
-// Gardien n°1 : vérifie que l'utilisateur est connecté.
-// Le client doit envoyer l'en-tête : Authorization: Bearer <jeton>
+// vérifie que l'utilisateur est connecté.
+// Le client doit envoyer l'en-tête : Authorization: Bearer <token>
 export function verifierConnexion(req, res, next) {
-  // On récupère le jeton en retirant le mot "Bearer " au début
-  const enteteAuthorization = req.headers.authorization || '';
-  const jeton = enteteAuthorization.replace('Bearer ', '');
+  // On récupère le token en retirant le mot "Bearer " au début
+  const enteteAuthorization = req.headers.authorization || ''; // recupère l'entête 
+  const jeton = enteteAuthorization.replace('Bearer ', ''); // ne garde que le token
 
   try {
-    // Vérifie que le jeton est authentique et n'a pas expiré.
-    // Si oui, on range son contenu (id et rôle) dans la requête
-    // pour que la route suivante puisse l'utiliser.
+    /* jwt.verify() vérifie que le token est encore bon sinon renvoie une erreur
+      on stocke ceci dans l'objet req partagé entre tous les middlewares */
     req.utilisateurConnecte = jwt.verify(jeton, process.env.JWT_SECRET);
 
-    // Tout va bien : on passe à l'étape suivante
+  
     next();
   } catch (erreur) {
-    // Jeton absent, falsifié ou expiré : on arrête ici
+    // erreur si le token n'est pas bon
     res.status(401).json({ error: 'Non connecté' });
   }
 }
 
-// Gardien n°2 : vérifie que l'utilisateur a le bon rôle.
-// À placer APRÈS verifierConnexion.
+// middleware qui vérifie que l'utilisateur a le bon rôle(que l'utilisateur est bien un admin ou un etudiant).
 // Exemple : router.get('/admin', verifierConnexion, verifierRole('ADMIN'), ...)
 export function verifierRole(roleAutorise) {
   return (req, res, next) => {

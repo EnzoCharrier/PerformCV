@@ -31,7 +31,7 @@ model Utilisateur {
   service    String?   @db.VarChar(100) // admins uniquement
   createdAt  DateTime  @default(now())
 
-  cvs           CV[]
+  cv           CV?
   commentaires  Commentaire[]
   recherches    RechercheStage[]
 }
@@ -49,7 +49,7 @@ model CV {
   dateCreation     DateTime @default(now())
   dateModification DateTime @updatedAt
   visible          Boolean  @default(false) // apparaît dans la page des CV filtrables
-  idEtudiant       Int
+  idEtudiant       Int      @unique
   idModele         Int?
 
   etudiant     Utilisateur   @relation(fields: [idEtudiant], references: [id], onDelete: Cascade)
@@ -59,7 +59,6 @@ model CV {
   competences  Competence[]
   commentaires Commentaire[]
 
-  @@index([idEtudiant])
   @@index([idModele])
 }
 

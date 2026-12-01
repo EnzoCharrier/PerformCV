@@ -7,6 +7,7 @@ import PageLanding from './features/accueil/PageLanding.jsx';
 import PageConnexion from './features/auth/PageConnexion.jsx';
 import PageInscription from './features/auth/PageInscription.jsx';
 import PageAccueil from './features/auth/PageAccueil.jsx';
+import PageEditionCV from './features/cv/PageEditionCV.jsx';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/connexion" element={<PageConnexion />} />
         <Route path="/inscription" element={<PageInscription />} />
         <Route path="/mon-compte" element={<PageAccueil />} />
+        <Route path="/mon-cv" element={<PageEditionCV />} />
       </Routes>
     </div>
   );

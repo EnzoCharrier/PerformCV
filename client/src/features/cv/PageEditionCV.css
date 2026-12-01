@@ -1,0 +1,298 @@
+/* ===== THÈME CLAIR / SOMBRE =====
+   light-dark(clair, sombre) choisit la couleur selon le thème actif.
+   Ces 3 lignes relient le bouton ThemeToggle (data-theme) à cette fonction.
+   Elles pourront être déplacées dans index.css plus tard. */
+:root { color-scheme: light dark; }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* ===== PAGE ===== */
+
+.edition-cv {
+  --accent: #3f5694;
+  --accent-fonce: #2f4075;
+  --accent-texte: light-dark(#3f5694, #9db4ff);
+  --orange: #ff7f00;
+  --carte: light-dark(#ffffff, #1b1f2e);
+  --carte-interne: light-dark(#f3f5fa, #252b40);
+  --champ: light-dark(#ffffff, #141828);
+  --bord: light-dark(#dde2ee, #323a55);
+  --texte-discret: light-dark(#5b6272, #a3abc2);
+  --danger: light-dark(#b42318, #ff9a8f);
+  --succes: light-dark(#176639, #7ee2a8);
+
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.edition-cv__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.edition-cv__entete h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.edition-cv__retour {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  color: var(--accent-texte);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.edition-cv__retour:hover {
+  background: var(--carte-interne);
+}
+
+/* ===== DEUX COLONNES ===== */
+
+.edition-cv__colonnes {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 1.1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* ===== LA FEUILLE A4 SUR SON "BUREAU" ===== */
+
+.edition-cv__apercu {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto; /* utile seulement si le CV dépasse une page */
+  padding: 1.5rem;
+  background: light-dark(#dfe4ee, #0e1019);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+}
+
+/* La feuille est limitée en hauteur : on voit toujours la page A4 en entier.
+   Calcul : (hauteur de l'écran - marges) x (210 / 297) = largeur maximale. */
+.edition-cv__apercu .apercu-cv-cadre {
+  width: min(100%, calc((100vh - 6.5rem) * 210 / 297));
+}
+
+.edition-cv__legende {
+  margin: 1rem 0 0;
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ===== CARTES DES SECTIONS ===== */
+
+.edition-cv__formulaires {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.edition-cv__formulaires section {
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(20, 25, 50, 0.1);
+}
+
+.edition-cv__formulaires h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+/* Petite barre de couleur devant chaque titre */
+.edition-cv__formulaires h2::before {
+  content: '';
+  width: 6px;
+  height: 1.2em;
+  border-radius: 3px;
+  background: linear-gradient(var(--orange), var(--accent));
+}
+
+.edition-cv__formulaires h3 {
+  margin: 1.5rem 0 0.75rem;
+  color: var(--texte-discret);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Message "Aucune expérience pour l'instant." */
+.edition-cv__formulaires section > p {
+  margin: 0 0 0.5rem;
+  color: var(--texte-discret);
+  font-style: italic;
+}
+
+/* ===== LISTES (éléments déjà ajoutés) ===== */
+
+.edition-cv__formulaires ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Le bouton "Supprimer" est posé à droite, quel que soit le contenu de la ligne */
+.edition-cv__formulaires li {
+  position: relative;
+  padding: 0.7rem 7rem 0.7rem 1rem;
+  background: var(--carte-interne);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+}
+
+.edition-cv__formulaires li button {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  transform: translateY(-50%);
+  padding: 0.3rem 0.75rem;
+  background: transparent;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  color: var(--danger);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.edition-cv__formulaires li button:hover {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+/* ===== FORMULAIRES ===== */
+
+/* Les champs se placent côte à côte quand il y a la place, sinon les uns sous les autres */
+.edition-cv__formulaires form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+/* Ces éléments occupent toute la largeur */
+.edition-cv__formulaires form > div:has(textarea),
+.edition-cv__formulaires form > div:has(input[type='checkbox']),
+.edition-cv__formulaires form > div:has(#cv-titre),
+.edition-cv__formulaires form > p,
+.edition-cv__formulaires form > button {
+  grid-column: 1 / -1;
+}
+
+.edition-cv__formulaires label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.edition-cv__formulaires input:not([type='checkbox']),
+.edition-cv__formulaires select,
+.edition-cv__formulaires textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: var(--champ);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+
+.edition-cv__formulaires textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.edition-cv__formulaires input:focus-visible,
+.edition-cv__formulaires select:focus-visible,
+.edition-cv__formulaires textarea:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 0;
+}
+
+/* Case à cocher : la case et son texte sur la même ligne */
+.edition-cv__formulaires div:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.edition-cv__formulaires div:has(input[type='checkbox']) label {
+  margin: 0;
+  font-weight: 400;
+}
+
+.edition-cv__formulaires input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+}
+
+/* ===== BOUTONS D'ENVOI ===== */
+
+.edition-cv__formulaires form > button {
+  justify-self: start;
+  padding: 0.6rem 1.4rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edition-cv__formulaires form > button:hover {
+  background: var(--accent-fonce);
+}
+
+/* ===== MESSAGES ===== */
+
+.edition-cv__formulaires [role='alert'],
+.edition-cv__formulaires [role='status'] {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.edition-cv__formulaires [role='alert'] {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.edition-cv__formulaires [role='status'] {
+  background: color-mix(in srgb, var(--succes) 14%, transparent);
+  color: var(--succes);
+}
+
+/* ===== PETITS ÉCRANS : une seule colonne ===== */
+
+@media (max-width: 1000px) {
+  .edition-cv__colonnes {
+    grid-template-columns: 1fr;
+  }
+
+  .edition-cv__apercu {
+    position: static;
+    max-height: none;
+  }
+
+  .edition-cv__apercu .apercu-cv-cadre {
+    width: 100%;
+  }
+}

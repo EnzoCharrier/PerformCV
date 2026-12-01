@@ -1,24 +1,22 @@
-// Ce fichier crée la connexion à la base de données MariaDB.
-// Il est importé par les autres fichiers qui ont besoin de lire ou d'écrire des données.
+// COnnexion a la BDD
 
-// Charge les variables du fichier .env (DATABASE_URL, etc.)
-import 'dotenv/config';
+// Charge les variables du fichier .env et les stocke dans process.env
+import 'dotenv/config'; 
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from '@prisma/client';
 
-// DATABASE_URL ressemble à : mysql://utilisateur:motdepasse@adresse:3306/PerformCV
-// On la découpe pour récupérer chaque information séparément
+
+// découpe pour récupérer chaque information séparément .host .port .username etc
 const adresseBaseDeDonnees = new URL(process.env.DATABASE_URL);
 
 // L'adaptateur fait le lien entre Prisma et MariaDB
 const adaptateurMariaDb = new PrismaMariaDb({
-  host: adresseBaseDeDonnees.hostname,
-  port: Number(adresseBaseDeDonnees.port) || 3306,
-  user: decodeURIComponent(adresseBaseDeDonnees.username),
-  password: decodeURIComponent(adresseBaseDeDonnees.password),
-  database: adresseBaseDeDonnees.pathname.slice(1), // enlève le "/" au début
+  host: adresseBaseDeDonnees.hostname, // adresse de la mariadb
+  port: Number(adresseBaseDeDonnees.port), // port mariadb
+  user: decodeURIComponent(adresseBaseDeDonnees.username), // le user 
+  password: decodeURIComponent(adresseBaseDeDonnees.password), // le mot de passe
+  database: adresseBaseDeDonnees.pathname.slice(1), // nom de la DB, enlève le "/" au début avec slice
 });
 
-// Un seul client partagé dans toute l'application.
-// Exemple d'utilisation : baseDeDonnees.utilisateur.findMany()
+// Un seul client partagé dans toute l'application une seule connexion.
 export const baseDeDonnees = new PrismaClient({ adapter: adaptateurMariaDb });

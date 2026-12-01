@@ -1,0 +1,207 @@
+/* ===== FEUILLE A4 =====
+   Le cadre sert de référence : "cqw" = 1% de sa largeur.
+   La police de base vaut 1,7% de la largeur de la feuille, ce qui donne environ 10 pt
+   sur une vraie page A4. Tout le reste est en "em" : si la feuille rétrécit,
+   le contenu rétrécit avec elle, et les proportions ne changent jamais. */
+
+.apercu-cv-cadre {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+}
+
+.apercu-cv {
+  /* Couleurs propres au CV : il reste blanc comme du papier, même en mode sombre */
+  --cv-accent: #3f5694;
+  --cv-texte: #1f2430;
+  --cv-texte-discret: #5b6272;
+  --cv-fond: #ffffff;
+  --cv-fond-lateral: #f1f3f8;
+  --cv-trait: #d9dde8;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 210 / 297; /* proportions exactes d'une feuille A4 */
+  background: var(--cv-fond);
+  color: var(--cv-texte);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.7cqw;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: break-word;
+  box-shadow: 0 0.3em 2em rgba(0, 0, 0, 0.35);
+}
+
+/* Remet à zéro les styles généraux du site sur les titres et paragraphes du CV.
+   :where() garde cette règle "faible" : les classes ci-dessous gardent la priorité. */
+.apercu-cv :where(h2, h3, h4, p) {
+  margin: 0;
+  color: inherit;
+}
+
+/* ===== BANDEAU DU HAUT ===== */
+
+.apercu-cv__entete {
+  padding: 1.9em 2.2em 1.5em;
+  background: var(--cv-accent);
+  color: #ffffff;
+}
+
+.apercu-cv__nom {
+  font-size: 2.5em;
+  font-weight: 300;
+  line-height: 1.15;
+}
+
+.apercu-cv__nom strong {
+  font-weight: 700;
+}
+
+.apercu-cv__titre {
+  margin-top: 0.4em;
+  font-size: 1.15em;
+}
+
+/* ===== DEUX COLONNES =====
+   flex: 1 : le corps occupe toute la hauteur restante, donc la colonne
+   grisée descend jusqu'en bas de la feuille, même si le CV est court. */
+
+.apercu-cv__corps {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 32% 1fr;
+}
+
+.apercu-cv__lateral {
+  padding: 1.6em 1.4em;
+  background: var(--cv-fond-lateral);
+}
+
+.apercu-cv__principal {
+  padding: 1.6em 2em;
+}
+
+/* ===== TITRES DE SECTION ===== */
+
+.apercu-cv__section {
+  margin-bottom: 1.8em;
+}
+
+.apercu-cv__section-titre {
+  margin-bottom: 0.9em;
+  padding-bottom: 0.3em;
+  border-bottom: 0.15em solid var(--cv-accent);
+  color: var(--cv-accent);
+  font-size: 0.85em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.apercu-cv a {
+  color: var(--cv-accent);
+  overflow-wrap: anywhere; /* un long email ne dépasse pas de la colonne */
+}
+
+/* ===== FRISE CHRONOLOGIQUE (expériences et formations) ===== */
+
+.apercu-cv__element {
+  position: relative;
+  margin-bottom: 1.2em;
+  padding-left: 1.3em;
+  border-left: 0.15em solid var(--cv-trait);
+  break-inside: avoid; /* à l'impression, un élément n'est pas coupé entre deux pages */
+}
+
+/* Le rond posé sur la ligne */
+.apercu-cv__element::before {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: -0.425em;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--cv-accent);
+}
+
+.apercu-cv__element-titre {
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.apercu-cv__element-lieu {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+
+.apercu-cv__element-dates {
+  color: var(--cv-texte-discret);
+  font-size: 0.9em;
+  text-transform: capitalize; /* "juin 2026" devient "Juin 2026" */
+}
+
+.apercu-cv__element-texte {
+  margin-top: 0.4em;
+  white-space: pre-line; /* conserve les retours à la ligne tapés dans la description */
+}
+
+/* ===== COMPÉTENCES ===== */
+
+.apercu-cv__competences {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apercu-cv__competences li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  padding: 0.3em 0;
+}
+
+.apercu-cv__points {
+  display: inline-flex;
+  gap: 0.25em;
+}
+
+.point {
+  width: 0.6em;
+  height: 0.6em;
+  box-sizing: border-box;
+  border: 0.12em solid var(--cv-accent);
+  border-radius: 50%;
+}
+
+.point--plein {
+  background: var(--cv-accent);
+}
+
+/* ===== IMPRESSION / PDF ===== */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  .apercu-cv-cadre {
+    max-width: none;
+    width: 210mm;
+  }
+
+  .apercu-cv {
+    box-shadow: none;
+  }
+
+  /* Sans ça, les navigateurs suppriment les couleurs de fond à l'impression */
+  .apercu-cv,
+  .apercu-cv * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
