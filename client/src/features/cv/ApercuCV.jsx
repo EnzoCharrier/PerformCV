@@ -144,11 +144,20 @@ export default function ApercuCV({ cv }) {
       >
         {/* Bandeau du haut : nom et titre du CV */}
         <header className="apercu-cv__entete">
-          <h2 className="apercu-cv__nom">
-            {etudiant.prenom} <strong>{etudiant.nom}</strong>
-          </h2>
-          <p className="apercu-cv__titre">{cv.titre}</p>
-        </header>
+  {cv.photo && (
+    <img
+      className="apercu-cv__photo"
+      src={cv.photo}
+      alt={`Photo de ${etudiant.prenom} ${etudiant.nom}`}
+    />
+  )}
+  <div className="apercu-cv__identite">
+    <h2 className="apercu-cv__nom">
+      {etudiant.prenom} <strong>{etudiant.nom}</strong>
+    </h2>
+    <p className="apercu-cv__titre">{cv.titre}</p>
+  </div>
+</header>
 
         <div className="apercu-cv__corps">
           {/* Colonne latérale */}

@@ -53,6 +53,7 @@ model CV {
   idModele         Int?
   theme            String   @default("classique") @db.VarChar(30)
   personnalisation Json?
+  photo            String?  @db.MediumText
 
   etudiant     Utilisateur   @relation(fields: [idEtudiant], references: [id], onDelete: Cascade)
   modele       Modele?       @relation(fields: [idModele], references: [id], onDelete: SetNull)

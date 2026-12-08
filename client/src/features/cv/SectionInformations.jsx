@@ -3,23 +3,26 @@
 import { useState } from 'react';
 import { appelerApi } from '../../lib/api.js';
 import { THEMES, THEME_PAR_DEFAUT } from '../../lib/themesCv.js';
+import { useMessageTemporaire } from '../../lib/useMessageTemporaire.js';
 
 export default function SectionInformations({ cv, rechargerCv }) {
   const [titre, setTitre] = useState(cv.titre);
   const [visible, setVisible] = useState(cv.visible);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useMessageTemporaire();
+  const [messageErreur, setMessageErreur] = useState('');
   const [theme, setTheme] = useState(cv.theme || THEME_PAR_DEFAUT);
 
   async function enregistrer(evenement) {
   evenement.preventDefault();
   setMessage('');
+  setMessageErreur('');
 
   try {
     await appelerApi('/cv/me', { method: 'PUT', corps: { titre, visible, theme } });
     await rechargerCv();
     setMessage('Modifications enregistrées');
   } catch (erreur) {
-    setMessage(erreur.message);
+    setMessageErreur(erreur.message);
   }
 }
 
@@ -59,6 +62,7 @@ export default function SectionInformations({ cv, rechargerCv }) {
 
         <button type="submit">Enregistrer</button>
         {message && <p role="status">{message}</p>}
+        {messageErreur && <p role="alert">{messageErreur}</p>}
       </form>
     </section>
   );

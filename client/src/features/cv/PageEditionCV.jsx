@@ -14,6 +14,7 @@ import SectionFormations from './SectionFormations.jsx';
 import SectionCompetences from './SectionCompetences.jsx';
 import ApercuCV from './ApercuCV.jsx';
 import SectionPersonnalisation from './SectionPersonnalisation.jsx';
+import SectionPhoto from './SectionPhoto.jsx';
 
 export default function PageEditionCV() {
   const [cv, setCv] = useState(null);
@@ -62,6 +63,7 @@ export default function PageEditionCV() {
         {/* Colonne de gauche : les formulaires */}
         <div className="edition-cv__formulaires">
           <SectionInformations cv={cv} rechargerCv={chargerCv} />
+          <SectionPhoto photo={cv.photo} rechargerCv={chargerCv} />
           <SectionPersonnalisation cv={cv} rechargerCv={chargerCv} surChangement={setBrouillon} />
           <SectionExperiences experiences={cv.experiences} rechargerCv={chargerCv} />
           <SectionFormations formations={cv.formations} rechargerCv={chargerCv} />

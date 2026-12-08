@@ -1,17 +1,24 @@
 /* Routes du CV :
    GET /api/cv/me : le CV complet
-   PUT /api/cv/me : modifier le titre et la visibilité du CV
+   PUT /api/cv/me : modifier le titre, la visibilité et le thème du CV
+   PUT /api/cv/me/personnalisation : couleurs par thème et emplacement des sections
+   PUT /api/cv/me/photo : envoyer la photo (recadrée et compressée par le serveur)
+   DELETE /api/cv/me/photo : retirer la photo
    GET /api/cv : liste de tous les CV (pour l'admin)
    GET /api/cv/:id : un CV en détail, (pour l'admin)
 */
 
 import { Router } from 'express';
+import multer from 'multer';
+import sharp from 'sharp';
 import { baseDeDonnees } from './baseDeDonnees.js';
 import { verifierConnexion, verifierRole } from './controleAcces.js';
 import { trouverOuCreerCv } from './monCv.js';
 import { estTexteCourt } from './validation.js';
 
 const routeur = Router();
+
+// Doit être la même liste que THEMES dans le front (lib/themesCv.js)
 const THEMES_AUTORISES = ['classique', 'lateral', 'moderne', 'sobre', 'elegant'];
 const SECTIONS_AUTORISEES = ['contact', 'competences', 'experiences', 'formations'];
 const CLES_COULEURS = ['accent', 'entete', 'colonne'];
@@ -61,6 +68,12 @@ function lirePersonnalisation(corps = {}) {
   return { couleurs: couleursValides, disposition: dispositionValide };
 }
 
+// Les fichiers reçus restent en mémoire, 5 Mo maximum (la photo est réduite ensuite)
+const recevoirPhoto = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
+
 // Toutes les routes exigent d'être connecté
 routeur.use(verifierConnexion);
 
@@ -92,6 +105,7 @@ routeur.get('/me', verifierRole('ETUDIANT'), async (req, res) => {
   const cv = await baseDeDonnees.cV.findUnique({
     where: { idEtudiant },
     include: contenuDuCv,
+    omit: { photo: false }, // la photo n'est chargée que quand on la demande
   });
 
   res.json(cv);
@@ -140,6 +154,60 @@ routeur.put('/me/personnalisation', verifierRole('ETUDIANT'), async (req, res) =
   res.json(cvModifie);
 });
 
+// Envoi de la photo
+routeur.put(
+  '/me/photo',
+  verifierRole('ETUDIANT'),
+  (req, res, next) => {
+    // multer renvoie une erreur si le fichier est trop lourd : on la transforme en réponse claire
+    recevoirPhoto.single('photo')(req, res, (erreur) => {
+      if (erreur) {
+        return res.status(400).json({ error: 'Fichier invalide ou trop lourd (5 Mo maximum)' });
+      }
+      next();
+    });
+  },
+  async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Aucune image reçue' });
+    }
+
+    // sharp relit l'image : un fichier qui n'est pas une vraie image est refusé
+    let image;
+    try {
+      image = await sharp(req.file.buffer, { limitInputPixels: 24_000_000 })
+        .rotate() // applique l'orientation du téléphone, puis efface les données cachées (EXIF, GPS...)
+        .resize(300, 300, { fit: 'cover' }) // carré de 300 x 300, recadré au centre
+        .webp({ quality: 80 })
+        .toBuffer();
+    } catch (erreur) {
+      return res.status(400).json({ error: 'Image illisible' });
+    }
+
+    const cv = await trouverOuCreerCv(req.utilisateurConnecte.id);
+    if (!cv) {
+      return res.status(401).json({ error: 'Utilisateur introuvable' });
+    }
+
+    // On stocke l'image sous forme de texte, directement utilisable dans <img src="...">
+    const photo = `data:image/webp;base64,${image.toString('base64')}`;
+    await baseDeDonnees.cV.update({ where: { id: cv.id }, data: { photo } });
+
+    res.status(204).end();
+  },
+);
+
+// Suppression de la photo
+routeur.delete('/me/photo', verifierRole('ETUDIANT'), async (req, res) => {
+  const cv = await trouverOuCreerCv(req.utilisateurConnecte.id);
+  if (!cv) {
+    return res.status(401).json({ error: 'Utilisateur introuvable' });
+  }
+
+  await baseDeDonnees.cV.update({ where: { id: cv.id }, data: { photo: null } });
+  res.status(204).end();
+});
+
 // liste des cv pour l'admin 
 routeur.get('/', verifierRole('ADMIN'), async (req, res) => {
   const listeDesCv = await baseDeDonnees.cV.findMany({ // retourne tout les CV de la bdd
@@ -162,6 +230,7 @@ routeur.get('/:id', verifierRole('ADMIN'), async (req, res) => {
   const cv = await baseDeDonnees.cV.findUnique({
     where: { id: identifiantCv },
     include: { ...contenuDuCv, commentaires: true },
+    omit: { photo: false },
   });
 
   if (!cv) {

@@ -19,4 +19,8 @@ const adaptateurMariaDb = new PrismaMariaDb({
 });
 
 // Un seul client partagé dans toute l'application une seule connexion.
-export const baseDeDonnees = new PrismaClient({ adapter: adaptateurMariaDb });
+export const baseDeDonnees = new PrismaClient({
+  adapter: adaptateurMariaDb,
+  // La photo n'est jamais chargée, sauf si une requête la demande (omit: { photo: false })
+  omit: { cV: { photo: true } },
+});

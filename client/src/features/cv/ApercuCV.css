@@ -47,9 +47,22 @@
 /* ===== BANDEAU DU HAUT ===== */
 
 .apercu-cv__entete {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
   padding: 1.9em 2.2em 1.5em;
   background: var(--cv-entete-fond, var(--cv-accent));
   color: var(--cv-entete-texte, #ffffff);
+}
+
+/* Photo ronde à côté du nom */
+.apercu-cv__photo {
+  flex-shrink: 0;
+  width: 6.5em;
+  height: 6.5em;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 0.15em var(--cv-entete-texte, #ffffff);
 }
 
 .apercu-cv__nom {
@@ -246,6 +259,7 @@
 /* --- SOBRE : une seule colonne --- */
 .apercu-cv--sobre .apercu-cv__entete {
   text-align: center;
+  justify-content: center;
 }
 
 .apercu-cv--sobre .apercu-cv__corps {
@@ -271,6 +285,7 @@
 /* --- ÉLÉGANT : titre centré, colonne à droite --- */
 .apercu-cv--elegant .apercu-cv__entete {
   text-align: center;
+  justify-content: center;
   border-bottom: 0.15em solid var(--cv-accent);
 }
 

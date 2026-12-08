@@ -374,6 +374,140 @@
   font-weight: 600;
 }
 
+/* ===== PHOTO ===== */
+
+.photo-cv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.photo-cv__image {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Cercle vide quand il n'y a pas encore de photo */
+.photo-cv__vide {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  border: 2px dashed var(--bord);
+  border-radius: 50%;
+  color: var(--texte-discret);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.photo-cv__actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* L'input de fichier est caché (mais reste utilisable au clavier) : le label sert de bouton */
+.edition-cv__formulaires input[type='file'].photo-cv__fichier {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.edition-cv__formulaires label.photo-cv__bouton {
+  display: inline-block;
+  margin: 0;
+  padding: 0.6rem 1.2rem;
+  background: var(--accent);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edition-cv__formulaires label.photo-cv__bouton:hover {
+  background: var(--accent-fonce);
+}
+
+.edition-cv__formulaires input.photo-cv__fichier:focus-visible + .photo-cv__bouton {
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.photo-cv__retirer {
+  padding: 0.6rem 1.2rem;
+  background: transparent;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo-cv__retirer:hover {
+  background: var(--carte-interne);
+}
+
+.photo-cv__aide {
+  margin: 0.6rem 0 0;
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+}
+
+/* ===== FENÊTRE DE RECADRAGE ===== */
+
+.photo-recadrage {
+  width: min(92vw, 28rem);
+  padding: 1.25rem 1.5rem;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  color: inherit;
+}
+
+.photo-recadrage::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.photo-recadrage h3 {
+  margin: 0 0 1rem;
+}
+
+/* La zone où l'image bouge : elle doit avoir une hauteur, sinon rien ne s'affiche */
+.photo-recadrage__zone {
+  position: relative;
+  height: 18rem;
+  background: #000000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.photo-recadrage__aide {
+  margin: 0.6rem 0 1rem;
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+}
+
+/* Le curseur de zoom : on annule le style des champs de formulaire */
+.edition-cv__formulaires .photo-recadrage input[type='range'] {
+  padding: 0;
+  background: none;
+  border: none;
+  accent-color: var(--accent);
+}
+
+
 /* ===== PETITS ÉCRANS : une seule colonne ===== */
 
 @media (max-width: 1000px) {
