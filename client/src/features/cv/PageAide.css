@@ -1,0 +1,96 @@
+/* ===== THÈME CLAIR / SOMBRE =====
+   Ces 3 lignes existent déjà dans PageEditionCV.css : elles pourront être
+   déplacées une seule fois dans index.css. */
+:root { color-scheme: light dark; }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* ===== PAGE D'AIDE ===== */
+
+.aide {
+  --accent: #3f5694;
+  --accent-texte: light-dark(#3f5694, #9db4ff);
+  --carte: light-dark(#ffffff, #1b1f2e);
+  --carte-interne: light-dark(#f3f5fa, #252b40);
+  --bord: light-dark(#dde2ee, #323a55);
+  --texte-discret: light-dark(#5b6272, #a3abc2);
+
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.aide__entete {
+  margin-bottom: 1.5rem;
+}
+
+.aide__entete h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+}
+
+.aide__entete p {
+  margin: 0;
+  color: var(--texte-discret);
+}
+
+/* ===== RUBRIQUES (questions qui s'ouvrent) ===== */
+
+.aide__rubrique {
+  margin-bottom: 0.75rem;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(20, 25, 50, 0.1);
+}
+
+.aide__rubrique summary {
+  padding: 1rem 1.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aide__rubrique summary:focus-visible {
+  border-radius: 14px;
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 0;
+}
+
+.aide__rubrique[open] summary {
+  color: var(--accent-texte);
+}
+
+/* Le contenu d'une rubrique ouverte */
+.aide__rubrique > :not(summary) {
+  margin: 0 1.25rem 1rem;
+}
+
+.aide__rubrique ul,
+.aide__rubrique ol {
+  padding-left: 1.25rem;
+}
+
+.aide__rubrique li {
+  margin-bottom: 0.5rem;
+}
+
+/* Petit encadré pour les conseils */
+.aide__astuce {
+  padding: 0.7rem 0.9rem;
+  background: var(--carte-interne);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+}
+
+/* Liste de problèmes : le problème en gras, la solution dessous */
+.aide__rubrique dt {
+  margin-top: 0.9rem;
+  font-weight: 700;
+}
+
+.aide__rubrique dd {
+  margin: 0.2rem 0 0;
+  color: var(--texte-discret);
+}

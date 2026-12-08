@@ -1,0 +1,233 @@
+/* ===== THÈME CLAIR / SOMBRE =====
+   Ces 3 lignes existent déjà dans PageEditionCV.css : elles pourront être
+   déplacées une seule fois dans index.css. */
+:root { color-scheme: light dark; }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* ===== PAGES "LISTE DES CV" ET "UN CV" ===== */
+
+.liste-cv,
+.detail-cv {
+  --accent: #3f5694;
+  --accent-fonce: #2f4075;
+  --accent-texte: light-dark(#3f5694, #9db4ff);
+  --carte: light-dark(#ffffff, #1b1f2e);
+  --carte-interne: light-dark(#f3f5fa, #252b40);
+  --champ: light-dark(#ffffff, #141828);
+  --bord: light-dark(#dde2ee, #323a55);
+  --texte-discret: light-dark(#5b6272, #a3abc2);
+
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.detail-cv {
+  max-width: 960px;
+}
+
+/* ===== LISTE : EN-TÊTE ET OUTILS ===== */
+
+.liste-cv__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.liste-cv__entete h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.liste-cv__compteur {
+  margin: 0;
+  color: var(--texte-discret);
+}
+
+.liste-cv__outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.liste-cv__outils > div {
+  flex: 1 1 14rem;
+}
+
+.liste-cv__outils > div:last-child {
+  flex: 0 1 10rem;
+}
+
+.liste-cv__outils label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.liste-cv__outils input,
+.liste-cv__outils select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: var(--champ);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+
+.liste-cv__outils input:focus-visible,
+.liste-cv__outils select:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 0;
+}
+
+.liste-cv__vide {
+  color: var(--texte-discret);
+  font-style: italic;
+}
+
+/* ===== LISTE : LES CARTES ===== */
+
+.liste-cv__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-cv__carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 1.25rem 1rem;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(20, 25, 50, 0.1);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.liste-cv__carte:hover {
+  border-color: var(--accent);
+}
+
+.liste-cv__carte:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.liste-cv__photo,
+.liste-cv__initiales {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+}
+
+.liste-cv__photo {
+  object-fit: cover;
+}
+
+.liste-cv__initiales {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.liste-cv__nom {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.liste-cv__titre {
+  color: var(--accent-texte);
+  font-size: 0.95rem;
+}
+
+.liste-cv__infos {
+  color: var(--texte-discret);
+  font-size: 0.85rem;
+}
+
+/* ===== UN CV ===== */
+
+.detail-cv__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-cv__retour {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  color: var(--accent-texte);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.detail-cv__retour:hover {
+  background: var(--carte-interne);
+}
+
+.detail-cv__pdf {
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.detail-cv__pdf:hover {
+  background: var(--accent-fonce);
+}
+
+/* La feuille A4 posée sur son "bureau" */
+.detail-cv__feuille {
+  padding: 1.5rem;
+  background: light-dark(#dfe4ee, #0e1019);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+}
+
+/* ===== IMPRESSION : seule la feuille doit rester (voir ApercuCV.css) ===== */
+
+@media print {
+  .detail-cv {
+    padding: 0;
+  }
+
+  .detail-cv__entete {
+    display: none;
+  }
+
+  .detail-cv__feuille {
+    padding: 0;
+    border: none;
+  }
+}

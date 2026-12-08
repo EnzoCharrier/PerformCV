@@ -209,10 +209,14 @@ routeur.delete('/me/photo', verifierRole('ETUDIANT'), async (req, res) => {
 });
 
 // liste des cv pour l'admin 
+// Seuls les CV que l'étudiant a rendus visibles sont renvoyés.
 routeur.get('/', verifierRole('ADMIN'), async (req, res) => {
-  const listeDesCv = await baseDeDonnees.cV.findMany({ // retourne tout les CV de la bdd
+  const listeDesCv = await baseDeDonnees.cV.findMany({
+    where: { visible: true },
     orderBy: { dateModification: 'desc' },
     include: { etudiant: champsEtudiant },
+    // La liste a besoin de la photo, mais pas de la personnalisation
+    omit: { photo: false, personnalisation: true },
   });
 
   res.json(listeDesCv);
@@ -233,7 +237,8 @@ routeur.get('/:id', verifierRole('ADMIN'), async (req, res) => {
     omit: { photo: false },
   });
 
-  if (!cv) {
+  // Un CV que l'étudiant n'a pas rendu visible reste introuvable, même pour un enseignant
+  if (!cv || !cv.visible) {
     return res.status(404).json({ error: 'CV introuvable' });
   }
 
