@@ -2,8 +2,15 @@
 // Il reçoit un objet "cv" et l'affiche : aucun appel au serveur ici,
 // ce qui permettra de le réutiliser tel quel pour l'export PDF.
 
+import { Fragment } from 'react';
 import './ApercuCV.css';
 import { formaterDate } from '../../lib/dates.js';
+import {
+  THEMES,
+  THEME_PAR_DEFAUT,
+  DISPOSITION_PAR_DEFAUT,
+  calculerStyleCv,
+} from '../../lib/themesCv.js';
 
 // Chaque niveau de compétence correspond à un nombre de points pleins
 const POINTS_PAR_NIVEAU = {
@@ -37,13 +44,104 @@ function NiveauEnPoints({ niveau }) {
   );
 }
 
+// ---------- LES QUATRE SECTIONS ----------
+// Chacune est un bloc indépendant : on peut les placer où on veut.
+
+function BlocContact({ etudiant }) {
+  return (
+    <section className="apercu-cv__section">
+      <h3 className="apercu-cv__section-titre">Contact</h3>
+      <p>
+        <a href={`mailto:${etudiant.email}`}>{etudiant.email}</a>
+      </p>
+      <p>
+        {etudiant.classe} - BTS année {etudiant.anneeBTS}
+      </p>
+    </section>
+  );
+}
+
+function BlocCompetences({ competences }) {
+  if (competences.length === 0) return null;
+
+  return (
+    <section className="apercu-cv__section">
+      <h3 className="apercu-cv__section-titre">Compétences</h3>
+      <ul className="apercu-cv__competences">
+        {competences.map((competence) => (
+          <li key={competence.id}>
+            <span>{competence.nom}</span>
+            <NiveauEnPoints niveau={competence.niveau} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function BlocExperiences({ experiences }) {
+  if (experiences.length === 0) return null;
+
+  return (
+    <section className="apercu-cv__section">
+      <h3 className="apercu-cv__section-titre">Expériences professionnelles</h3>
+      {experiences.map((experience) => (
+        <div key={experience.id} className="apercu-cv__element">
+          <h4 className="apercu-cv__element-titre">{experience.poste}</h4>
+          <p className="apercu-cv__element-lieu">{experience.entreprise}</p>
+          <p className="apercu-cv__element-dates">
+            {formaterDate(experience.dateDebut)} -{' '}
+            {experience.dateFin ? formaterDate(experience.dateFin) : "aujourd'hui"}
+          </p>
+          {experience.description && (
+            <p className="apercu-cv__element-texte">{experience.description}</p>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function BlocFormations({ formations }) {
+  if (formations.length === 0) return null;
+
+  return (
+    <section className="apercu-cv__section">
+      <h3 className="apercu-cv__section-titre">Formations</h3>
+      {formations.map((formation) => (
+        <div key={formation.id} className="apercu-cv__element">
+          <h4 className="apercu-cv__element-titre">{formation.diplome}</h4>
+          <p className="apercu-cv__element-lieu">{formation.etablissement}</p>
+          <p className="apercu-cv__element-dates">
+            {formation.anneeObtention ? formation.anneeObtention : 'En cours'}
+          </p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export default function ApercuCV({ cv }) {
   const { etudiant, experiences, formations, competences } = cv;
+  const theme = THEMES.some((t) => t.id === cv.theme) ? cv.theme : THEME_PAR_DEFAUT;
+  const disposition = cv.personnalisation?.disposition || DISPOSITION_PAR_DEFAUT;
+
+  // Le nom d'une section (celui enregistré dans la disposition) donne son bloc
+  const blocs = {
+    contact: <BlocContact etudiant={etudiant} />,
+    competences: <BlocCompetences competences={competences} />,
+    experiences: <BlocExperiences experiences={experiences} />,
+    formations: <BlocFormations formations={formations} />,
+  };
 
   return (
     // Le cadre fixe la largeur de la feuille. Tout ce qui est dedans s'adapte à cette largeur.
     <div className="apercu-cv-cadre">
-      <article className="apercu-cv" aria-label="Aperçu du CV">
+      <article
+        className={`apercu-cv apercu-cv--${theme}`}
+        style={calculerStyleCv(theme, cv.personnalisation)}
+        aria-label="Aperçu du CV"
+      >
         {/* Bandeau du haut : nom et titre du CV */}
         <header className="apercu-cv__entete">
           <h2 className="apercu-cv__nom">
@@ -53,68 +151,18 @@ export default function ApercuCV({ cv }) {
         </header>
 
         <div className="apercu-cv__corps">
-          {/* Colonne de gauche : contact et compétences */}
+          {/* Colonne latérale */}
           <aside className="apercu-cv__lateral">
-            <section className="apercu-cv__section">
-              <h3 className="apercu-cv__section-titre">Contact</h3>
-              <p>
-                <a href={`mailto:${etudiant.email}`}>{etudiant.email}</a>
-              </p>
-              <p>
-                {etudiant.classe} - BTS année {etudiant.anneeBTS}
-              </p>
-            </section>
-
-            {competences.length > 0 && (
-              <section className="apercu-cv__section">
-                <h3 className="apercu-cv__section-titre">Compétences</h3>
-                <ul className="apercu-cv__competences">
-                  {competences.map((competence) => (
-                    <li key={competence.id}>
-                      <span>{competence.nom}</span>
-                      <NiveauEnPoints niveau={competence.niveau} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            {disposition.lateral.map((nom) => (
+              <Fragment key={nom}>{blocs[nom]}</Fragment>
+            ))}
           </aside>
 
-          {/* Colonne de droite : expériences et formations */}
+          {/* Colonne principale */}
           <div className="apercu-cv__principal">
-            {experiences.length > 0 && (
-              <section className="apercu-cv__section">
-                <h3 className="apercu-cv__section-titre">Expériences professionnelles</h3>
-                {experiences.map((experience) => (
-                  <div key={experience.id} className="apercu-cv__element">
-                    <h4 className="apercu-cv__element-titre">{experience.poste}</h4>
-                    <p className="apercu-cv__element-lieu">{experience.entreprise}</p>
-                    <p className="apercu-cv__element-dates">
-                      {formaterDate(experience.dateDebut)} -{' '}
-                      {experience.dateFin ? formaterDate(experience.dateFin) : "aujourd'hui"}
-                    </p>
-                    {experience.description && (
-                      <p className="apercu-cv__element-texte">{experience.description}</p>
-                    )}
-                  </div>
-                ))}
-              </section>
-            )}
-
-            {formations.length > 0 && (
-              <section className="apercu-cv__section">
-                <h3 className="apercu-cv__section-titre">Formations</h3>
-                {formations.map((formation) => (
-                  <div key={formation.id} className="apercu-cv__element">
-                    <h4 className="apercu-cv__element-titre">{formation.diplome}</h4>
-                    <p className="apercu-cv__element-lieu">{formation.etablissement}</p>
-                    <p className="apercu-cv__element-dates">
-                      {formation.anneeObtention ? formation.anneeObtention : 'En cours'}
-                    </p>
-                  </div>
-                ))}
-              </section>
-            )}
+            {disposition.principal.map((nom) => (
+              <Fragment key={nom}>{blocs[nom]}</Fragment>
+            ))}
           </div>
         </div>
       </article>

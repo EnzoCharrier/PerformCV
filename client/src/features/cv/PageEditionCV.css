@@ -280,6 +280,100 @@
   color: var(--succes);
 }
 
+/* ===== PERSONNALISATION (couleurs + emplacement des sections) ===== */
+
+/* Les trois sélecteurs de couleur */
+.personnalisation__couleurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+}
+
+.edition-cv__formulaires input[type='color'] {
+  height: 2.6rem;
+  padding: 0.2rem;
+  cursor: pointer;
+}
+
+.personnalisation__colonnes {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Les proportions imitent la feuille : colonne latérale étroite, principale large */
+.personnalisation__colonnes--gauche {
+  grid-template-columns: minmax(11rem, 1fr) minmax(11rem, 2fr);
+}
+
+.personnalisation__colonnes--droite {
+  grid-template-columns: minmax(11rem, 2fr) minmax(11rem, 1fr);
+}
+
+/* Thème sobre : la colonne latérale est sous la principale */
+.personnalisation__colonnes--bas {
+  grid-template-columns: 1fr;
+}
+
+.personnalisation__colonne {
+  min-height: 6rem; /* une colonne vide reste une zone où déposer */
+  padding: 0.75rem 1rem;
+  background: var(--carte-interne);
+  border-radius: 8px;
+}
+
+.personnalisation__colonne h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.personnalisation__ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  cursor: grab;
+}
+
+.personnalisation__ligne:hover {
+  background: var(--champ);
+}
+
+/* La section pendant qu'on la fait glisser */
+.personnalisation__ligne--deplacee {
+  opacity: 0.4;
+}
+
+/* Le nom de la section (dernier élément de la ligne) prend la place restante */
+.personnalisation__ligne span:last-child {
+  flex: 1;
+}
+
+/* Boutons "Réinitialiser" et "Enregistrer" */
+.personnalisation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.personnalisation__actions button {
+  padding: 0.3rem 0.7rem;
+  background: var(--champ);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.personnalisation__actions .personnalisation__enregistrer {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
 /* ===== PETITS ÉCRANS : une seule colonne ===== */
 
 @media (max-width: 1000px) {

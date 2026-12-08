@@ -14,7 +14,7 @@ export default function PageLanding() {
             Un CV propre, à jour et cohérent, prêt à être exporté en PDF.
           </p>
           <div className="hero__actions">
-            <Link to="/inscription" className="btn btn--primary">Commencer mon CV</Link>
+            <Link to="/mon-cv" className="btn btn--primary">Commencer mon CV</Link>
             <Link to="/connexion" className="btn btn--secondary">Se connecter</Link>
           </div>
         </div>

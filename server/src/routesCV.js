@@ -12,6 +12,54 @@ import { trouverOuCreerCv } from './monCv.js';
 import { estTexteCourt } from './validation.js';
 
 const routeur = Router();
+const THEMES_AUTORISES = ['classique', 'lateral', 'moderne', 'sobre', 'elegant'];
+const SECTIONS_AUTORISEES = ['contact', 'competences', 'experiences', 'formations'];
+const CLES_COULEURS = ['accent', 'entete', 'colonne'];
+
+// Une couleur doit avoir la forme #rrggbb
+function estCouleurValide(valeur) {
+  return typeof valeur === 'string' && /^#[0-9a-fA-F]{6}$/.test(valeur);
+}
+
+// Vérifie les données reçues. Renvoie les données nettoyées, ou null si invalides.
+function lirePersonnalisation(corps = {}) {
+  const { couleurs, disposition } = corps;
+
+  // Couleurs : { classique: { accent, entete, colonne }, lateral: {...}, ... }
+  const couleursValides = {};
+  if (couleurs) {
+    if (typeof couleurs !== 'object') return null;
+
+    for (const theme of Object.keys(couleurs)) {
+      if (!THEMES_AUTORISES.includes(theme)) return null;
+
+      couleursValides[theme] = {};
+      for (const cle of CLES_COULEURS) {
+        const valeur = couleurs[theme]?.[cle];
+        if (valeur === undefined) continue;
+        if (!estCouleurValide(valeur)) return null;
+        couleursValides[theme][cle] = valeur;
+      }
+    }
+  }
+
+  // Disposition : chaque section doit apparaître une fois et une seule
+  let dispositionValide = null;
+  if (disposition) {
+    const { lateral, principal } = disposition;
+    if (!Array.isArray(lateral) || !Array.isArray(principal)) return null;
+
+    const toutes = [...lateral, ...principal];
+    const estComplete =
+      toutes.length === SECTIONS_AUTORISEES.length &&
+      SECTIONS_AUTORISEES.every((section) => toutes.includes(section));
+    if (!estComplete) return null;
+
+    dispositionValide = { lateral, principal };
+  }
+
+  return { couleurs: couleursValides, disposition: dispositionValide };
+}
 
 // Toutes les routes exigent d'être connecté
 routeur.use(verifierConnexion);
@@ -50,9 +98,13 @@ routeur.get('/me', verifierRole('ETUDIANT'), async (req, res) => {
 });
 
 routeur.put('/me', verifierRole('ETUDIANT'), async (req, res) => {
-  const { titre, visible } = req.body;
+  const { titre, visible, theme } = req.body;
 
-  if (!estTexteCourt(titre, 150) || typeof visible !== 'boolean') {
+  if (
+    !estTexteCourt(titre, 150) ||
+    typeof visible !== 'boolean' ||
+    !THEMES_AUTORISES.includes(theme)
+  ) {
     return res.status(400).json({ error: 'Données invalides' });
   }
 
@@ -63,7 +115,26 @@ routeur.put('/me', verifierRole('ETUDIANT'), async (req, res) => {
 
   const cvModifie = await baseDeDonnees.cV.update({
     where: { id: cv.id },
-    data: { titre: titre.trim(), visible },
+    data: { titre: titre.trim(), visible, theme },
+  });
+
+  res.json(cvModifie);
+});
+
+routeur.put('/me/personnalisation', verifierRole('ETUDIANT'), async (req, res) => {
+  const personnalisation = lirePersonnalisation(req.body);
+  if (!personnalisation) {
+    return res.status(400).json({ error: 'Données invalides' });
+  }
+
+  const cv = await trouverOuCreerCv(req.utilisateurConnecte.id);
+  if (!cv) {
+    return res.status(401).json({ error: 'Utilisateur introuvable' });
+  }
+
+  const cvModifie = await baseDeDonnees.cV.update({
+    where: { id: cv.id },
+    data: { personnalisation },
   });
 
   res.json(cvModifie);

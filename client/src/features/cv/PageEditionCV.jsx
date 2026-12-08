@@ -13,11 +13,14 @@ import SectionExperiences from './SectionExperiences.jsx';
 import SectionFormations from './SectionFormations.jsx';
 import SectionCompetences from './SectionCompetences.jsx';
 import ApercuCV from './ApercuCV.jsx';
+import SectionPersonnalisation from './SectionPersonnalisation.jsx';
 
 export default function PageEditionCV() {
   const [cv, setCv] = useState(null);
   const [messageErreur, setMessageErreur] = useState('');
   const naviguer = useNavigate();
+  // Personnalisation en cours de modification, pas encore enregistrée
+  const [brouillon, setBrouillon] = useState(null);
 
   // Demande le CV au serveur. Les sections appellent aussi cette fonction après chaque modification.
   const chargerCv = useCallback(async () => {
@@ -59,6 +62,7 @@ export default function PageEditionCV() {
         {/* Colonne de gauche : les formulaires */}
         <div className="edition-cv__formulaires">
           <SectionInformations cv={cv} rechargerCv={chargerCv} />
+          <SectionPersonnalisation cv={cv} rechargerCv={chargerCv} surChangement={setBrouillon} />
           <SectionExperiences experiences={cv.experiences} rechargerCv={chargerCv} />
           <SectionFormations formations={cv.formations} rechargerCv={chargerCv} />
           <SectionCompetences competences={cv.competences} rechargerCv={chargerCv} />
@@ -66,7 +70,7 @@ export default function PageEditionCV() {
 
         {/* Colonne de droite : la feuille A4, qui reste visible pendant qu'on défile */}
         <div className="edition-cv__apercu">
-          <ApercuCV cv={cv} />
+          <ApercuCV cv={brouillon ? { ...cv, personnalisation: brouillon } : cv} />
           <p className="edition-cv__legende">Aperçu A4, mis à jour à chaque modification</p>
         </div>
       </div>

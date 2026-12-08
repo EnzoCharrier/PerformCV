@@ -12,7 +12,9 @@
 }
 
 .apercu-cv {
-  /* Couleurs propres au CV : il reste blanc comme du papier, même en mode sombre */
+  /* Couleurs propres au CV : il reste blanc comme du papier, même en mode sombre.
+     Les couleurs du thème (accent, en-tête, colonne) sont posées par ApercuCV.jsx
+     à partir de lib/themesCv.js : celles-ci ne servent que de valeurs de secours. */
   --cv-accent: #3f5694;
   --cv-texte: #1f2430;
   --cv-texte-discret: #5b6272;
@@ -46,8 +48,8 @@
 
 .apercu-cv__entete {
   padding: 1.9em 2.2em 1.5em;
-  background: var(--cv-accent);
-  color: #ffffff;
+  background: var(--cv-entete-fond, var(--cv-accent));
+  color: var(--cv-entete-texte, #ffffff);
 }
 
 .apercu-cv__nom {
@@ -78,6 +80,8 @@
 .apercu-cv__lateral {
   padding: 1.6em 1.4em;
   background: var(--cv-fond-lateral);
+  color: var(--cv-lateral-texte, inherit);
+  --cv-point: var(--cv-lateral-titre, var(--cv-accent));
 }
 
 .apercu-cv__principal {
@@ -103,6 +107,17 @@
 .apercu-cv a {
   color: var(--cv-accent);
   overflow-wrap: anywhere; /* un long email ne dépasse pas de la colonne */
+}
+
+/* Dans la colonne latérale, les titres et liens suivent la couleur calculée
+   (blanche si la colonne est foncée) */
+.apercu-cv__lateral .apercu-cv__section-titre {
+  color: var(--cv-lateral-titre, var(--cv-accent));
+  border-bottom-color: var(--cv-lateral-titre, var(--cv-accent));
+}
+
+.apercu-cv__lateral a {
+  color: var(--cv-lateral-titre, var(--cv-accent));
 }
 
 /* ===== FRISE CHRONOLOGIQUE (expériences et formations) ===== */
@@ -173,12 +188,98 @@
   width: 0.6em;
   height: 0.6em;
   box-sizing: border-box;
-  border: 0.12em solid var(--cv-accent);
+  border: 0.12em solid var(--cv-point, var(--cv-accent));
   border-radius: 50%;
 }
 
 .point--plein {
-  background: var(--cv-accent);
+  background: var(--cv-point, var(--cv-accent));
+}
+
+/* ===== THÈMES =====
+   Ici, uniquement la MISE EN PAGE. Les couleurs sont dans lib/themesCv.js.
+   Le thème "classique" n'a pas de règle : c'est le style de base ci-dessus.
+   Pour un nouveau thème : un bloc ".apercu-cv--montheme" ici. */
+
+/* --- LATÉRAL : colonne sur toute la hauteur, nom à droite ---
+   display: contents fait "disparaître" le conteneur .corps : ses deux enfants
+   (lateral et principal) rejoignent directement la grille de la feuille. */
+.apercu-cv--lateral {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'lateral entete'
+    'lateral principal';
+}
+
+.apercu-cv--lateral .apercu-cv__corps {
+  display: contents;
+}
+
+.apercu-cv--lateral .apercu-cv__entete {
+  grid-area: entete;
+  padding: 1.9em 2em 0.5em;
+}
+
+.apercu-cv--lateral .apercu-cv__lateral {
+  grid-area: lateral;
+}
+
+.apercu-cv--lateral .apercu-cv__principal {
+  grid-area: principal;
+}
+
+/* --- MODERNE : colonne à droite, filet de couleur sous l'en-tête --- */
+.apercu-cv--moderne .apercu-cv__entete {
+  border-bottom: 0.4em solid var(--cv-accent);
+}
+
+.apercu-cv--moderne .apercu-cv__corps {
+  grid-template-columns: 1fr 32%;
+}
+
+.apercu-cv--moderne .apercu-cv__lateral {
+  order: 2; /* la colonne passe après le contenu principal, donc à droite */
+}
+
+/* --- SOBRE : une seule colonne --- */
+.apercu-cv--sobre .apercu-cv__entete {
+  text-align: center;
+}
+
+.apercu-cv--sobre .apercu-cv__corps {
+  display: flex;
+  flex-direction: column;
+}
+
+.apercu-cv--sobre .apercu-cv__principal {
+  order: 1;
+}
+
+.apercu-cv--sobre .apercu-cv__lateral {
+  order: 2; /* la "colonne latérale" passe en bas */
+  padding: 0 2em 1.6em;
+}
+
+.apercu-cv--sobre .apercu-cv__competences {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2em;
+}
+
+/* --- ÉLÉGANT : titre centré, colonne à droite --- */
+.apercu-cv--elegant .apercu-cv__entete {
+  text-align: center;
+  border-bottom: 0.15em solid var(--cv-accent);
+}
+
+.apercu-cv--elegant .apercu-cv__corps {
+  grid-template-columns: 1fr 32%;
+}
+
+.apercu-cv--elegant .apercu-cv__lateral {
+  order: 2;
 }
 
 /* ===== IMPRESSION / PDF ===== */

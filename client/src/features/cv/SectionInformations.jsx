@@ -2,24 +2,26 @@
 
 import { useState } from 'react';
 import { appelerApi } from '../../lib/api.js';
+import { THEMES, THEME_PAR_DEFAUT } from '../../lib/themesCv.js';
 
 export default function SectionInformations({ cv, rechargerCv }) {
   const [titre, setTitre] = useState(cv.titre);
   const [visible, setVisible] = useState(cv.visible);
   const [message, setMessage] = useState('');
+  const [theme, setTheme] = useState(cv.theme || THEME_PAR_DEFAUT);
 
   async function enregistrer(evenement) {
-    evenement.preventDefault();
-    setMessage('');
+  evenement.preventDefault();
+  setMessage('');
 
-    try {
-      await appelerApi('/cv/me', { method: 'PUT', corps: { titre, visible } });
-      await rechargerCv();
-      setMessage('Modifications enregistrées');
-    } catch (erreur) {
-      setMessage(erreur.message);
-    }
+  try {
+    await appelerApi('/cv/me', { method: 'PUT', corps: { titre, visible, theme } });
+    await rechargerCv();
+    setMessage('Modifications enregistrées');
+  } catch (erreur) {
+    setMessage(erreur.message);
   }
+}
 
   return (
     <section aria-labelledby="titre-informations">
@@ -37,7 +39,14 @@ export default function SectionInformations({ cv, rechargerCv }) {
             onChange={(evenement) => setTitre(evenement.target.value)}
           />
         </div>
-
+<div>
+  <label htmlFor="cv-theme">Thème du CV</label>
+  <select id="cv-theme" value={theme} onChange={(evenement) => setTheme(evenement.target.value)}>
+    {THEMES.map((t) => (
+      <option key={t.id} value={t.id}>{t.nom}</option>
+    ))}
+  </select>
+</div>
         <div>
           <input
             id="cv-visible"
