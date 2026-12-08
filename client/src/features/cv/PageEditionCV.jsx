@@ -49,15 +49,28 @@ export default function PageEditionCV() {
   if (!cv) {
     return <p>Chargement...</p>;
   }
+  // Ouvre la fenêtre d'impression : on choisit "Enregistrer au format PDF".
+// Le titre de la page devient le nom proposé pour le fichier.
+function exporterEnPdf() {
+  const ancienTitre = document.title;
+  document.title = `CV ${cv.etudiant.prenom} ${cv.etudiant.nom}`;
 
+  window.addEventListener('afterprint', () => { document.title = ancienTitre; }, { once: true });
+  window.print();
+}
   return (
     <main className="edition-cv">
       <header className="edition-cv__entete">
-        <h1>Mon CV</h1>
-        <Link to="/mon-compte" className="edition-cv__retour">
-          ← Retour à mon compte
-        </Link>
-      </header>
+  <h1>Mon CV</h1>
+  <div className="edition-cv__actions">
+    <button type="button" className="edition-cv__pdf" onClick={exporterEnPdf}>
+      Exporter en PDF
+    </button>
+    <Link to="/mon-compte" className="edition-cv__retour">
+      ← Retour à mon compte
+    </Link>
+  </div>
+</header>
 
       <div className="edition-cv__colonnes">
         {/* Colonne de gauche : les formulaires */}

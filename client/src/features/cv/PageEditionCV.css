@@ -524,3 +524,51 @@
     width: 100%;
   }
 }
+
+
+/* ===== BOUTON D'EXPORT ===== */
+
+.edition-cv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.edition-cv__pdf {
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edition-cv__pdf:hover {
+  background: var(--accent-fonce);
+}
+
+/* ===== IMPRESSION : on retire tout ce qui prend de la place sauf la feuille ===== */
+
+@media print {
+  .edition-cv {
+    padding: 0;
+  }
+
+  .edition-cv__entete,
+  .edition-cv__formulaires,
+  .edition-cv__legende {
+    display: none;
+  }
+
+  /* Le bureau gris de l'aperçu ne doit ni couper la feuille ni la déplacer */
+  .edition-cv__apercu {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: none;
+  }
+}

@@ -299,18 +299,45 @@
 
 /* ===== IMPRESSION / PDF ===== */
 
+/* ===== IMPRESSION / PDF ===== */
+
 @page {
   size: A4;
   margin: 0;
 }
 
 @media print {
-  .apercu-cv-cadre {
-    max-width: none;
-    width: 210mm;
+  html,
+  body {
+    margin: 0;
+    background: #ffffff !important;
   }
 
+  /* On n'imprime que la feuille : tout le reste de la page devient invisible */
+  body * {
+    visibility: hidden;
+  }
+
+  .apercu-cv-cadre,
+  .apercu-cv-cadre * {
+    visibility: visible;
+  }
+
+  /* La feuille se place en haut à gauche de la page, à la taille exacte d'un A4.
+     !important : sur l'écran d'édition, une autre règle fixe sa largeur. */
+  .apercu-cv-cadre {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 210mm !important;
+    max-width: none;
+    margin: 0;
+  }
+
+  /* 296 mm et non 297 : évite une 2e page blanche à cause des arrondis */
   .apercu-cv {
+    min-height: 296mm;
+    aspect-ratio: auto;
     box-shadow: none;
   }
 
