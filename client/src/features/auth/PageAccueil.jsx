@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { appelerApi } from '../../lib/api.js';
 import { supprimerJeton } from '../../lib/session.js';
+import './PageAuth.css';
 
 export default function PageAccueil() {
   const [utilisateur, setUtilisateur] = useState(null);
@@ -32,11 +33,17 @@ export default function PageAccueil() {
   }
 
   return (
-    <main>
-      <h1>Bonjour {utilisateur.prenom} {utilisateur.nom}</h1>
-      <p>Rôle : {utilisateur.role}</p>
-      {utilisateur.role === 'ETUDIANT' && <Link to="/mon-cv">Modifier mon CV</Link>}
-      <button onClick={seDeconnecter}>Se déconnecter</button>
-    </main>
-  );
+  <main className="page-auth page-compte">
+    <h1>Bonjour {utilisateur.prenom} {utilisateur.nom}</h1>
+    <p>Rôle : {utilisateur.role}</p>
+    <div className="page-compte__actions">
+      {utilisateur.role === 'ETUDIANT' && (
+        <Link to="/mon-cv" className="bouton">Modifier mon CV</Link>
+      )}
+      <button type="button" className="bouton--secondaire" onClick={seDeconnecter}>
+        Se déconnecter
+      </button>
+    </div>
+  </main>
+);
 }

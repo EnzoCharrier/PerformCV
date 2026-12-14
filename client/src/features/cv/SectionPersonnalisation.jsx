@@ -47,6 +47,7 @@ export default function SectionPersonnalisation({ cv, rechargerCv, surChangement
 
   // Dépose la section déplacée dans une colonne, juste avant "nomCible".
   // Si nomCible vaut null, elle va à la fin de la colonne.
+  // colonneCible peut aussi valoir 'fin' (thème à une colonne) : fin de la feuille.
   function deposer(colonneCible, nomCible) {
     if (!sectionDeplacee || sectionDeplacee === nomCible) return;
 
@@ -56,11 +57,18 @@ export default function SectionPersonnalisation({ cv, rechargerCv, surChangement
       principal: disposition.principal.filter((nom) => nom !== sectionDeplacee),
     };
 
+    // 'fin' : tout en bas de la feuille, c'est-à-dire à la fin de la colonne latérale
+    // (qui est sous la principale), ou de la principale si la latérale est vide
+    let colonne = colonneCible;
+    if (colonne === 'fin') {
+      colonne = nouvelleDisposition.lateral.length > 0 ? 'lateral' : 'principal';
+    }
+
     // 2. On la replace avant la section visée (ou à la fin)
     const position = nomCible
-      ? nouvelleDisposition[colonneCible].indexOf(nomCible)
-      : nouvelleDisposition[colonneCible].length;
-    nouvelleDisposition[colonneCible].splice(position, 0, sectionDeplacee);
+      ? nouvelleDisposition[colonne].indexOf(nomCible)
+      : nouvelleDisposition[colonne].length;
+    nouvelleDisposition[colonne].splice(position, 0, sectionDeplacee);
 
     modifier({ ...personnalisation, disposition: nouvelleDisposition });
     setSectionDeplacee(null);
@@ -82,18 +90,41 @@ export default function SectionPersonnalisation({ cv, rechargerCv, surChangement
     }
   }
 
-// Où se trouve la colonne latérale sur la feuille, pour le thème choisi
-const placeLateral = THEMES.find((t) => t.id === theme)?.lateral || 'gauche';
-const textesPlace = { gauche: 'à gauche', droite: 'à droite', bas: 'en bas' };
+  // Où se trouve la colonne latérale sur la feuille, pour le thème choisi
+  const placeLateral = THEMES.find((t) => t.id === theme)?.lateral || 'gauche';
 
-// Les colonnes sont affichées dans le même ordre que sur la feuille
-const ordreColonnes =
-  placeLateral === 'gauche' ? ['lateral', 'principal'] : ['principal', 'lateral'];
+  // "bas" = thème à une seule colonne : on n'affiche qu'une zone
+  const uneSeuleColonne = placeLateral === 'bas';
 
-const titresColonnes = {
-  lateral: `Colonne latérale`,
-  principal: 'Colonne principale',
-};
+  // Les colonnes sont affichées dans le même ordre que sur la feuille
+  const ordreColonnes =
+    placeLateral === 'gauche' ? ['lateral', 'principal'] : ['principal', 'lateral'];
+
+  const titresColonnes = {
+    lateral: 'Colonne latérale',
+    principal: 'Colonne principale',
+  };
+
+  // Ce qu'on affiche : une seule zone avec toutes les sections dans l'ordre de la feuille
+  // (principale puis latérale), ou les deux colonnes.
+  const zones = uneSeuleColonne
+    ? [
+        {
+          cle: 'unique',
+          titre: 'Sections du CV',
+          sections: [...disposition.principal, ...disposition.lateral],
+        },
+      ]
+    : ordreColonnes.map((colonne) => ({
+        cle: colonne,
+        titre: titresColonnes[colonne],
+        sections: disposition[colonne],
+      }));
+
+  // Dans quelle colonne (de l'enregistrement) se trouve une section
+  function colonneDe(nom) {
+    return disposition.principal.includes(nom) ? 'principal' : 'lateral';
+  }
 
   return (
     <section aria-labelledby="titre-personnalisation">
@@ -124,21 +155,25 @@ const titresColonnes = {
       </div>
 
       <h3>Emplacement des sections</h3>
-      <p>Glissez les sections pour les déplacer, y compris d'une colonne à l'autre.</p>
+      <p>
+        {uneSeuleColonne
+          ? 'Glissez les sections pour changer leur ordre.'
+          : "Glissez les sections pour les déplacer, y compris d'une colonne à l'autre."}
+      </p>
       <div className={`personnalisation__colonnes personnalisation__colonnes--${placeLateral}`}>
-  {ordreColonnes.map((colonne) => (
+        {zones.map((zone) => (
           <div
-            key={colonne}
+            key={zone.cle}
             className="personnalisation__colonne"
             // preventDefault autorise le dépôt sur cette zone
             onDragOver={(evenement) => evenement.preventDefault()}
-            onDrop={() => deposer(colonne, null)}
+            onDrop={() => deposer(uneSeuleColonne ? 'fin' : zone.cle, null)}
           >
-            <h4>{titresColonnes[colonne]}</h4>
+            <h4>{zone.titre}</h4>
 
-            {disposition[colonne].length === 0 && <p>Déposez une section ici</p>}
+            {zone.sections.length === 0 && <p>Déposez une section ici</p>}
 
-            {disposition[colonne].map((nom) => (
+            {zone.sections.map((nom) => (
               <div
                 key={nom}
                 className={
@@ -156,9 +191,9 @@ const titresColonnes = {
                 onDragEnd={() => setSectionDeplacee(null)}
                 onDragOver={(evenement) => evenement.preventDefault()}
                 onDrop={(evenement) => {
-                  // stopPropagation : sinon la colonne recevrait aussi le dépôt (et irait à la fin)
+                  // stopPropagation : sinon la zone recevrait aussi le dépôt (et irait à la fin)
                   evenement.stopPropagation();
-                  deposer(colonne, nom);
+                  deposer(colonneDe(nom), nom);
                 }}
               >
                 <span aria-hidden="true">⠿</span>

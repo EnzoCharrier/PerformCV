@@ -51,9 +51,11 @@ function BlocContact({ etudiant }) {
   return (
     <section className="apercu-cv__section">
       <h3 className="apercu-cv__section-titre">Contact</h3>
-      <p>
-        <a href={`mailto:${etudiant.email}`}>{etudiant.email}</a>
-      </p>
+      {etudiant.email && (
+        <p>
+          <a href={`mailto:${etudiant.email}`}>{etudiant.email}</a>
+        </p>
+      )}
       <p>
         {etudiant.classe} - BTS année {etudiant.anneeBTS}
       </p>

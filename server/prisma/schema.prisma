@@ -61,6 +61,7 @@ model CV {
   formations   Formation[]
   competences  Competence[]
   commentaires Commentaire[]
+  
 
   @@index([idModele])
 }

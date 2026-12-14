@@ -8,6 +8,8 @@ import helmet from 'helmet';
 import routesAuthentification from './routesAuthentification.js';
 import routesCV from './routesCV.js';
 import routesSections from './routesSections.js';
+import routesAdmin from './routesAdmin.js';
+import routesPublic from './routesPublic.js';
 
 // Le serveur refuse de démarrer sans clé secrète pour signer les jetons
 if (!process.env.JWT_SECRET) {
@@ -42,6 +44,8 @@ application.use('/api/auth', routesAuthentification);
 // sinon Express s'arrête à la route la plus générale
 application.use('/api/cv/me', routesSections);
 application.use('/api/cv', routesCV);
+application.use('/api/admin', routesAdmin);
+application.use('/api/public', routesPublic);
 
 // ---------- 3. ERREURS ----------
 // Dernier filet de sécurité : on ne montre jamais les détails d'une erreur au client

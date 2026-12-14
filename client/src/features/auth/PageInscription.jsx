@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { appelerApi } from '../../lib/api.js';
 import { enregistrerJeton } from '../../lib/session.js';
+import './PageAuth.css';
 
 export default function PageInscription() {
   // Tous les champs sont regroupés dans un seul objet.
@@ -55,7 +56,7 @@ export default function PageInscription() {
   }
 
   return (
-    <main>
+    <main className="page-auth page-auth--large">
       <h1>Inscription</h1>
 
       <form onSubmit={envoyerFormulaire}>

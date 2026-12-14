@@ -1,0 +1,150 @@
+/* ===== CARTE CENTRÉE (connexion, inscription, mon compte) ===== */
+
+.page-auth {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 26rem);
+  margin: 3rem auto;
+  padding: 2rem 2rem 1.75rem;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-top: 4px solid var(--primary);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(20, 25, 50, 0.12);
+  text-align: left;
+}
+
+/* Variante plus large pour l'inscription (champs sur deux colonnes) */
+.page-auth--large {
+  width: min(100% - 2rem, 38rem);
+}
+
+.page-auth h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+}
+
+/* ===== FORMULAIRES ===== */
+
+.page-auth form {
+  display: grid;
+  gap: 1rem;
+}
+
+.page-auth--large form {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+/* Ces éléments occupent toute la largeur */
+.page-auth--large form > div:has(#email),
+.page-auth--large form > div:has(#motDePasse),
+.page-auth form > p,
+.page-auth form > button {
+  grid-column: 1 / -1;
+}
+
+.page-auth label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.page-auth input,
+.page-auth select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--champ);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+
+.page-auth input:focus-visible,
+.page-auth select:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 0;
+}
+
+/* ===== BOUTONS ===== */
+
+.page-auth button,
+.page-auth .bouton {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 0.65rem 1.4rem;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.page-auth button:hover:not(:disabled),
+.page-auth .bouton:hover {
+  background: var(--accent-fonce);
+  border-color: var(--accent-fonce);
+}
+
+.page-auth button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.page-auth .bouton--secondaire {
+  background: transparent;
+  border-color: var(--bord);
+  color: inherit;
+}
+
+.page-auth .bouton--secondaire:hover:not(:disabled) {
+  background: var(--carte-interne);
+  border-color: var(--bord);
+}
+
+/* ===== MESSAGES ET LIENS ===== */
+
+.page-auth [role='alert'] {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-radius: 8px;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.page-auth a:not(.bouton) {
+  color: var(--accent-texte);
+  font-weight: 600;
+}
+
+/* Le paragraphe "Pas encore de compte ?" sous le formulaire */
+.page-auth > p {
+  margin: 1.25rem 0 0;
+  color: var(--texte-discret);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* ===== MON COMPTE ===== */
+
+.page-compte p {
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--carte-interne);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.page-compte__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

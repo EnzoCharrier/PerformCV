@@ -1,40 +1,67 @@
-// Un CV vu par un enseignant : la feuille A4, avec un bouton d'export en PDF.
-// Le serveur refuse les CV que l'étudiant n'a pas rendus visibles (erreur 404).
+// Un CV. Cette page est ouverte à tout le monde, même sans compte, pour les CV publics.
+// - Visiteurs et étudiants : seulement les CV publics, sans adresse e-mail (/api/public/cv/:id).
+// - Administrateurs : tous les CV, avec les actions d'administration (rendre public ou non, supprimer).
+// Un CV non public est introuvable pour tout le monde sauf les administrateurs (erreur 404).
 
 import './ListeCV.css';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { appelerApi } from '../../lib/api.js';
-import { supprimerJeton } from '../../lib/session.js';
+import { lireRoleConnecte } from '../../lib/roleConnecte.js';
 import { exporterEnPdf } from '../../lib/exporterPdf.js';
 import ApercuCV from './ApercuCV.jsx';
 
 export default function PageDetailCV() {
   const { id } = useParams();
   const [cv, setCv] = useState(null);
-  const [messageErreur, setMessageErreur] = useState('');
+  const [estAdmin, setEstAdmin] = useState(false);
+  const [messageErreur, setMessageErreur] = useState(''); // erreur de chargement de la page
+  const [erreurAction, setErreurAction] = useState(''); // erreur après un clic
   const naviguer = useNavigate();
 
-  useEffect(() => {
-    async function chargerLeCv() {
-      try {
-        setCv(await appelerApi(`/cv/${id}`));
-      } catch (erreur) {
-        if (erreur.statut === 401) {
-          supprimerJeton();
-          naviguer('/connexion');
-          return;
-        }
-        if (erreur.statut === 403) {
-          setMessageErreur('Cette page est réservée aux enseignants.');
-          return;
-        }
-        setMessageErreur(erreur.message);
-      }
-    }
+  const chargerLeCv = useCallback(async () => {
+    try {
+      const admin = (await lireRoleConnecte()) === 'ADMIN';
 
+      // Un admin demande le CV complet, tous les autres la version publique
+      setCv(await appelerApi(admin ? `/cv/${id}` : `/public/cv/${id}`));
+      setEstAdmin(admin);
+    } catch (erreur) {
+      setMessageErreur(erreur.message);
+    }
+  }, [id]);
+
+  useEffect(() => {
     chargerLeCv();
-  }, [id, naviguer]);
+  }, [chargerLeCv]);
+
+  async function changerVisibilite() {
+    setErreurAction('');
+
+    try {
+      await appelerApi(`/cv/${cv.id}/visibilite`, {
+        method: 'PATCH',
+        corps: { visible: !cv.visible },
+      });
+      await chargerLeCv();
+    } catch (erreur) {
+      setErreurAction(erreur.message);
+    }
+  }
+
+  async function supprimer() {
+    const nomComplet = `${cv.etudiant.prenom} ${cv.etudiant.nom}`;
+    if (!window.confirm(`Supprimer définitivement le CV de ${nomComplet} ?`)) return;
+
+    setErreurAction('');
+
+    try {
+      await appelerApi(`/cv/${cv.id}`, { method: 'DELETE' });
+      naviguer('/cv');
+    } catch (erreur) {
+      setErreurAction(erreur.message);
+    }
+  }
 
   if (messageErreur) {
     return (
@@ -65,6 +92,22 @@ export default function PageDetailCV() {
           Exporter en PDF
         </button>
       </header>
+
+      {estAdmin && (
+        <section className="detail-cv__admin" aria-label="Administration du CV">
+          <span className={cv.visible ? 'badge badge--public' : 'badge badge--prive'}>
+            {cv.visible ? 'CV public' : 'CV non public'}
+          </span>
+          <button type="button" className="detail-cv__bouton" onClick={changerVisibilite}>
+            {cv.visible ? 'Rendre non public' : 'Rendre public'}
+          </button>
+          <button type="button" className="detail-cv__supprimer" onClick={supprimer}>
+            Supprimer ce CV
+          </button>
+        </section>
+      )}
+
+      {erreurAction && <p role="alert" className="detail-cv__erreur">{erreurAction}</p>}
 
       <div className="detail-cv__feuille">
         <ApercuCV cv={cv} />

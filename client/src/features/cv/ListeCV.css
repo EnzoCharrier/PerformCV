@@ -1,23 +1,10 @@
-/* ===== THÈME CLAIR / SOMBRE =====
-   Ces 3 lignes existent déjà dans PageEditionCV.css : elles pourront être
-   déplacées une seule fois dans index.css. */
-:root { color-scheme: light dark; }
-:root[data-theme='light'] { color-scheme: light; }
-:root[data-theme='dark'] { color-scheme: dark; }
-
-/* ===== PAGES "LISTE DES CV" ET "UN CV" ===== */
+/* ===== PAGES D'ADMINISTRATION : LISTE DES CV, UN CV, UTILISATEURS =====
+   Les couleurs viennent de App.css (variables et alias, qui suivent le thème
+   clair/sombre grâce à l'attribut data-theme). Rien n'est redéfini ici. */
 
 .liste-cv,
-.detail-cv {
-  --accent: #3f5694;
-  --accent-fonce: #2f4075;
-  --accent-texte: light-dark(#3f5694, #9db4ff);
-  --carte: light-dark(#ffffff, #1b1f2e);
-  --carte-interne: light-dark(#f3f5fa, #252b40);
-  --champ: light-dark(#ffffff, #141828);
-  --bord: light-dark(#dde2ee, #323a55);
-  --texte-discret: light-dark(#5b6272, #a3abc2);
-
+.detail-cv,
+.admin-utilisateurs {
   max-width: 1400px;
   margin: 0 auto;
   padding: 1.5rem;
@@ -26,6 +13,26 @@
 
 .detail-cv {
   max-width: 960px;
+}
+
+/* ===== PASTILLES "PUBLIC" / "NON PUBLIC" ===== */
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge--public {
+  background: color-mix(in srgb, var(--succes) 18%, transparent);
+  color: var(--succes);
+}
+
+.badge--prive {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
 }
 
 /* ===== LISTE : EN-TÊTE ET OUTILS ===== */
@@ -44,9 +51,31 @@
   font-size: 2rem;
 }
 
+.liste-cv__entete-droite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
 .liste-cv__compteur {
   margin: 0;
   color: var(--texte-discret);
+}
+
+.liste-cv__lien,
+.detail-cv__retour {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--bord);
+  border-radius: 999px;
+  color: var(--accent-texte);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.liste-cv__lien:hover,
+.detail-cv__retour:hover {
+  background: var(--carte-interne);
 }
 
 .liste-cv__outils {
@@ -57,11 +86,11 @@
 }
 
 .liste-cv__outils > div {
-  flex: 1 1 14rem;
+  flex: 1 1 10rem;
 }
 
-.liste-cv__outils > div:last-child {
-  flex: 0 1 10rem;
+.liste-cv__outils > div:first-child {
+  flex: 2 1 14rem;
 }
 
 .liste-cv__outils label {
@@ -117,14 +146,22 @@
   background: var(--carte);
   border: 1px solid var(--bord);
   border-radius: 14px;
-  box-shadow: 0 1px 4px rgba(20, 25, 50, 0.1);
+  box-shadow: none;
   color: inherit;
   text-align: center;
   text-decoration: none;
+  /* "translate" et non "transform", comme les cartes de la page d'accueil */
+  transition: translate 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.liste-cv__carte .badge {
+  margin-bottom: 0.5rem;
 }
 
 .liste-cv__carte:hover {
-  border-color: var(--accent);
+  translate: 0 -4px;
+  border-color: var(--primary);
+  box-shadow: 0 12px 30px rgba(121, 39, 245, 0.18);
 }
 
 .liste-cv__carte:focus-visible {
@@ -147,8 +184,8 @@
 .liste-cv__initiales {
   display: grid;
   place-items: center;
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 1.6rem;
   font-weight: 700;
 }
@@ -176,43 +213,184 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.detail-cv__retour {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--bord);
-  border-radius: 999px;
-  color: var(--accent-texte);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.detail-cv__retour:hover {
-  background: var(--carte-interne);
+  margin-bottom: 1.25rem;
 }
 
 .detail-cv__pdf {
   padding: 0.5rem 1rem;
-  background: var(--accent);
+  background: var(--primary);
   border: none;
   border-radius: 999px;
-  color: #ffffff;
+  color: var(--on-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .detail-cv__pdf:hover {
-  background: var(--accent-fonce);
+  background: var(--primary-hover);
+}
+
+/* Barre d'administration : visibilité et suppression */
+.detail-cv__admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+}
+
+.detail-cv__bouton,
+.detail-cv__supprimer {
+  padding: 0.4rem 0.9rem;
+  background: transparent;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.detail-cv__bouton:hover {
+  background: var(--carte-interne);
+}
+
+.detail-cv__supprimer {
+  margin-left: auto;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.detail-cv__supprimer:hover {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+.detail-cv__erreur {
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-radius: 8px;
+  color: var(--danger);
 }
 
 /* La feuille A4 posée sur son "bureau" */
 .detail-cv__feuille {
   padding: 1.5rem;
-  background: light-dark(#dfe4ee, #0e1019);
+  background: var(--bg-elevated);
   border: 1px solid var(--bord);
   border-radius: 14px;
+}
+
+/* ===== UTILISATEURS ===== */
+
+.admin-utilisateurs__message {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+}
+
+.admin-utilisateurs__message[role='status'] {
+  background: color-mix(in srgb, var(--succes) 14%, transparent);
+  color: var(--succes);
+}
+
+.admin-utilisateurs__message[role='alert'] {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+/* Le tableau défile sur le côté s'il est trop large pour l'écran */
+.admin-utilisateurs__zone {
+  overflow-x: auto;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+}
+
+.admin-utilisateurs table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-utilisateurs th,
+.admin-utilisateurs td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--bord);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-utilisateurs tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-utilisateurs th {
+  color: var(--texte-discret);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-utilisateurs td a {
+  color: var(--accent-texte);
+  font-weight: 600;
+}
+
+.admin-utilisateurs select {
+  padding: 0.35rem 0.6rem;
+  background: var(--champ);
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+
+.admin-utilisateurs__moi,
+.admin-utilisateurs__aucun {
+  color: var(--texte-discret);
+}
+
+.admin-utilisateurs__cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.admin-utilisateurs__supprimer {
+  padding: 0.3rem 0.75rem;
+  background: transparent;
+  border: 1px solid var(--danger);
+  border-radius: 999px;
+  color: var(--danger);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.admin-utilisateurs__supprimer:hover {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+.admin-utilisateurs__vide {
+  padding: 0 1rem;
+}
+
+/* ===== ACCESSIBILITÉ : réduction des animations ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .liste-cv__carte {
+    transition: none;
+  }
+
+  .liste-cv__carte:hover {
+    translate: none;
+  }
 }
 
 /* ===== IMPRESSION : seule la feuille doit rester (voir ApercuCV.css) ===== */
@@ -222,7 +400,9 @@
     padding: 0;
   }
 
-  .detail-cv__entete {
+  .detail-cv__entete,
+  .detail-cv__admin,
+  .detail-cv__erreur {
     display: none;
   }
 

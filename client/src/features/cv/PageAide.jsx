@@ -1,9 +1,53 @@
 // Page d'aide : les questions fréquentes sur PerformCV.
-// Chaque rubrique est un <details> : le navigateur gère tout seul l'ouverture et la fermeture.
+// Les rubriques fonctionnent en accordéon : une seule est ouverte à la fois.
+// Un clic sur la rubrique déjà ouverte la referme.
 
 import './PageAide.css';
+import { useState } from 'react';
+
+// Une rubrique : un bouton (le titre) et un panneau qui se déplie en douceur
+function Rubrique({ id, titre, ouverte, onBasculer, children }) {
+  return (
+    <section className={ouverte ? 'aide__rubrique aide__rubrique--ouverte' : 'aide__rubrique'}>
+      <h2 className="aide__titre">
+        <button
+          type="button"
+          id={`aide-bouton-${id}`}
+          className="aide__bouton"
+          aria-expanded={ouverte}
+          aria-controls={`aide-panneau-${id}`}
+          onClick={() => onBasculer(id)}
+        >
+          <span>{titre}</span>
+          <span className="aide__chevron" aria-hidden="true"></span>
+        </button>
+      </h2>
+
+      <div
+        id={`aide-panneau-${id}`}
+        className="aide__panneau"
+        role="region"
+        aria-labelledby={`aide-bouton-${id}`}
+      >
+        <div className="aide__contenu">{children}</div>
+      </div>
+    </section>
+  );
+}
 
 export default function PageAide() {
+  // Identifiant de la rubrique ouverte (null = tout est fermé)
+  const [rubriqueOuverte, setRubriqueOuverte] = useState('compte');
+
+  function basculer(id) {
+    setRubriqueOuverte((actuelle) => (actuelle === id ? null : id));
+  }
+
+  // Les propriétés communes à toutes les rubriques
+  function proprietes(id, titre) {
+    return { id, titre, ouverte: rubriqueOuverte === id, onBasculer: basculer };
+  }
+
   return (
     <main className="aide">
       <header className="aide__entete">
@@ -14,8 +58,7 @@ export default function PageAide() {
         </p>
       </header>
 
-      <details className="aide__rubrique" open>
-        <summary>Créer un compte et se connecter</summary>
+      <Rubrique {...proprietes('compte', 'Créer un compte et se connecter')}>
         <ol>
           <li>
             Remplissez le formulaire d'inscription : nom, prénom, adresse e-mail, classe, année
@@ -32,10 +75,9 @@ export default function PageAide() {
           Après 10 tentatives de connexion en 15 minutes, vous devez attendre un peu avant de
           pouvoir réessayer.
         </p>
-      </details>
+      </Rubrique>
 
-      <details className="aide__rubrique">
-        <summary>Remplir mon CV</summary>
+      <Rubrique {...proprietes('remplir', 'Remplir mon CV')}>
         <p>La page « Mon CV » contient quatre sections, avec l'aperçu de la feuille A4 à droite.</p>
         <ul>
           <li>
@@ -64,10 +106,9 @@ export default function PageAide() {
           apparaissent automatiquement dans la rubrique « Contact » du CV. Une section vide
           (par exemple sans compétence) n'apparaît pas sur la feuille.
         </p>
-      </details>
+      </Rubrique>
 
-      <details className="aide__rubrique">
-        <summary>Choisir un thème et personnaliser mon CV</summary>
+      <Rubrique {...proprietes('theme', 'Choisir un thème et personnaliser mon CV')}>
         <ul>
           <li>
             <strong>Le thème</strong> se choisit dans la section « Informations » : Classique,
@@ -94,10 +135,9 @@ export default function PageAide() {
           L'aperçu change tout de suite, mais rien n'est conservé tant que vous n'avez pas cliqué
           sur « Enregistrer la personnalisation ».
         </p>
-      </details>
+      </Rubrique>
 
-      <details className="aide__rubrique">
-        <summary>Ajouter une photo</summary>
+      <Rubrique {...proprietes('photo', 'Ajouter une photo')}>
         <ol>
           <li>Dans la section « Photo », cliquez sur « Choisir une photo ».</li>
           <li>
@@ -110,10 +150,9 @@ export default function PageAide() {
           Les formats acceptés sont JPG, PNG et WebP (20 Mo maximum). La photo est réduite et
           compressée automatiquement. Le bouton « Retirer » la supprime de votre CV.
         </p>
-      </details>
+      </Rubrique>
 
-      <details className="aide__rubrique">
-        <summary>Exporter mon CV en PDF</summary>
+      <Rubrique {...proprietes('pdf', 'Exporter mon CV en PDF')}>
         <ol>
           <li>Sur la page « Mon CV », cliquez sur « Exporter en PDF ».</li>
           <li>Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme destination.</li>
@@ -127,28 +166,35 @@ export default function PageAide() {
           Dans Firefox, cochez « Imprimer les arrière-plans », sinon l'en-tête et la colonne
           perdent leur couleur.
         </p>
-      </details>
+      </Rubrique>
 
-      <details className="aide__rubrique">
-        <summary>Qui peut voir mon CV ?</summary>
+      <Rubrique {...proprietes('visibilite', 'Qui peut voir mon CV ? Voir les CV des autres')}>
         <p>
-          Cela dépend de la case « Rendre mon CV visible par les enseignants », dans la section
-          « Informations ».
+          Cela dépend de la case « Rendre mon CV public », dans la section « Informations ».
         </p>
         <ul>
           <li>
-            <strong>Cochée</strong> : votre CV apparaît dans la liste « CV des étudiants »,
-            consultable par les enseignants.
+            <strong>Cochée</strong> : votre CV est public. Tout le monde peut le consulter dans la
+            liste « CV des étudiants », même sans compte : votre photo, votre nom, votre titre,
+            votre classe, vos expériences, formations et compétences sont alors visibles.
+            Votre adresse e-mail n'est jamais affichée sur un CV public.
           </li>
           <li>
-            <strong>Décochée</strong> : personne d'autre que vous ne peut le voir.
+            <strong>Décochée</strong> : votre CV est non public. Il n'apparaît pas dans la liste,
+            seuls les administrateurs du site peuvent encore le consulter.
           </li>
         </ul>
-        <p className="aide__astuce">Pensez à cliquer sur « Enregistrer » après avoir changé cette case.</p>
-      </details>
+        <p>
+          Pour consulter les CV publics, ouvrez « CV des étudiants » dans le menu. Vous pouvez
+          chercher par nom, classe ou titre, filtrer par année de BTS, et exporter un CV en PDF.
+        </p>
+        <p className="aide__astuce">
+          Pensez à cliquer sur « Enregistrer » après avoir changé cette case. Retirez la coche à
+          tout moment pour que votre CV disparaisse de la liste.
+        </p>
+      </Rubrique>
 
-      <details className="aide__rubrique">
-        <summary>J'ai un problème</summary>
+      <Rubrique {...proprietes('probleme', "J'ai un problème")}>
         <dl>
           <dt>« Non connecté » ou retour à la page de connexion</dt>
           <dd>Votre connexion de 2 heures a expiré. Reconnectez-vous.</dd>
@@ -171,20 +217,31 @@ export default function PageAide() {
             « Enregistrer la personnalisation », puis rechargez la page.
           </dd>
         </dl>
-      </details>
+      </Rubrique>
 
-      <details className="aide__rubrique">
-        <summary>Pour les enseignants</summary>
+      <Rubrique {...proprietes('admin', 'Pour les administrateurs')}>
         <p>
-          La page « CV des étudiants » est réservée aux comptes enseignants. Elle liste les CV que
-          les étudiants ont rendus visibles.
+          Un compte administrateur voit tous les CV, publics ou non, et peut gérer les comptes.
         </p>
         <ul>
-          <li>Recherchez par nom, classe ou titre de CV, et filtrez par année de BTS.</li>
-          <li>Cliquez sur une carte pour ouvrir le CV complet.</li>
-          <li>Le bouton « Exporter en PDF » de la page d'un CV enregistre la feuille en PDF.</li>
+          <li>
+            <strong>CV des étudiants</strong> : les CV non publics portent une pastille « Non
+            public », et un filtre permet de n'afficher que les publics ou les non publics.
+          </li>
+          <li>
+            <strong>Page d'un CV</strong> : rendez-le public ou non public, ou supprimez-le. Le
+            compte de l'étudiant reste : un CV vide sera recréé à sa prochaine visite.
+          </li>
+          <li>
+            <strong>Utilisateurs</strong> (réservé aux administrateurs) : la liste de tous les
+            comptes. Vous pouvez changer le rôle d'un compte (étudiant ou administrateur) ou le
+            supprimer avec son CV. Vous ne pouvez pas modifier ni supprimer votre propre compte.
+          </li>
         </ul>
-      </details>
+        <p className="aide__astuce">
+          Un changement de rôle s'applique à la prochaine connexion de la personne concernée.
+        </p>
+      </Rubrique>
     </main>
   );
 }

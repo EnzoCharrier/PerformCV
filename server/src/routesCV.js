@@ -4,8 +4,11 @@
    PUT /api/cv/me/personnalisation : couleurs par thème et emplacement des sections
    PUT /api/cv/me/photo : envoyer la photo (recadrée et compressée par le serveur)
    DELETE /api/cv/me/photo : retirer la photo
-   GET /api/cv : liste de tous les CV (pour l'admin)
-   GET /api/cv/:id : un CV en détail, (pour l'admin)
+   GET /api/cv : liste de tous les CV, publics ou non (pour l'admin)
+   GET /api/cv/:id : un CV en détail (pour l'admin)
+   (les CV publics, pour tout le monde, sont dans routesPublic.js)
+   PATCH /api/cv/:id/visibilite : rendre un CV public ou non (pour l'admin)
+   DELETE /api/cv/:id : supprimer un CV (pour l'admin)
 */
 
 import { Router } from 'express';
@@ -208,11 +211,10 @@ routeur.delete('/me/photo', verifierRole('ETUDIANT'), async (req, res) => {
   res.status(204).end();
 });
 
-// liste des cv pour l'admin 
-// Seuls les CV que l'étudiant a rendus visibles sont renvoyés.
+// Liste de tous les CV, publics ou non (admin).
+// Les visiteurs et les autres utilisateurs passent par /api/public/cv (routesPublic.js).
 routeur.get('/', verifierRole('ADMIN'), async (req, res) => {
   const listeDesCv = await baseDeDonnees.cV.findMany({
-    where: { visible: true },
     orderBy: { dateModification: 'desc' },
     include: { etudiant: champsEtudiant },
     // La liste a besoin de la photo, mais pas de la personnalisation
@@ -222,7 +224,7 @@ routeur.get('/', verifierRole('ADMIN'), async (req, res) => {
   res.json(listeDesCv);
 });
 
-// affiche du cv pour l'admin 
+// Un CV en détail, public ou non (admin)
 // Cette route est après "/me" : sinon Express croirait que "me" est un identifiant
 routeur.get('/:id', verifierRole('ADMIN'), async (req, res) => {
   const identifiantCv = Number(req.params.id);
@@ -237,12 +239,58 @@ routeur.get('/:id', verifierRole('ADMIN'), async (req, res) => {
     omit: { photo: false },
   });
 
-  // Un CV que l'étudiant n'a pas rendu visible reste introuvable, même pour un enseignant
-  if (!cv || !cv.visible) {
+  if (!cv) {
     return res.status(404).json({ error: 'CV introuvable' });
   }
 
   res.json(cv);
+});
+
+// L'admin rend un CV public ou non public
+routeur.patch('/:id/visibilite', verifierRole('ADMIN'), async (req, res) => {
+  const identifiantCv = Number(req.params.id);
+  const { visible } = req.body;
+
+  if (!Number.isInteger(identifiantCv) || typeof visible !== 'boolean') {
+    return res.status(400).json({ error: 'Données invalides' });
+  }
+
+  try {
+    await baseDeDonnees.cV.update({ where: { id: identifiantCv }, data: { visible } });
+  } catch (erreur) {
+    // P2025 : aucun CV avec cet identifiant
+    if (erreur.code === 'P2025') {
+      return res.status(404).json({ error: 'CV introuvable' });
+    }
+    throw erreur;
+  }
+
+  res.status(204).end();
+});
+
+// L'admin supprime un CV (ses sections sont supprimées avec lui grâce à onDelete: Cascade).
+// Le compte de l'étudiant reste : un CV vide sera recréé à sa prochaine visite.
+routeur.delete('/:id', verifierRole('ADMIN'), async (req, res) => {
+  const identifiantCv = Number(req.params.id);
+
+  if (!Number.isInteger(identifiantCv)) {
+    return res.status(400).json({ error: 'Identifiant invalide' });
+  }
+
+  try {
+    await baseDeDonnees.cV.delete({ where: { id: identifiantCv } });
+  } catch (erreur) {
+    if (erreur.code === 'P2025') {
+      return res.status(404).json({ error: 'CV introuvable' });
+    }
+    // P2003 : des données liées empêchent la suppression (onDelete: Cascade manquant)
+    if (erreur.code === 'P2003') {
+      return res.status(409).json({ error: 'Suppression impossible : des données sont liées à ce CV' });
+    }
+    throw erreur;
+  }
+
+  res.status(204).end();
 });
 
 export default routeur;

@@ -13,6 +13,7 @@ import PageAccueil from './features/auth/PageAccueil.jsx';
 import PageEditionCV from './features/cv/PageEditionCV.jsx';
 import PageListeCV from './features/cv/PageListeCV.jsx';
 import PageDetailCV from './features/cv/PageDetailCV.jsx';
+import PageAdminUtilisateurs from './features/cv/PageAdminUtilisateurs.jsx';
 import PageAide from './features/cv/PageAide.jsx';
 
 export default function App() {
@@ -45,8 +46,10 @@ export default function App() {
         <span className="nav__divider" aria-hidden="true"></span>
 
         <Link to="/">Accueil</Link>
-        {/* La liste des CV est réservée aux enseignants (rôle ADMIN) */}
-        {roleConnecte === 'ADMIN' && <Link to="/cv">CV des étudiants</Link>}
+        {/* La liste des CV publics est ouverte à tout le monde ; la gestion des utilisateurs, aux admins */}
+        <Link to="/cv">CV des étudiants</Link>
+        {roleConnecte === 'ETUDIANT' && <Link to="/mon-cv">Mon CV</Link>}
+        {roleConnecte === 'ADMIN' && <Link to="/admin/utilisateurs">Utilisateurs</Link>}
         <Link to="/aide">Aide</Link>
         <ThemeToggle />
       </nav>
@@ -59,6 +62,7 @@ export default function App() {
         <Route path="/mon-cv" element={<PageEditionCV />} />
         <Route path="/cv" element={<PageListeCV />} />
         <Route path="/cv/:id" element={<PageDetailCV />} />
+        <Route path="/admin/utilisateurs" element={<PageAdminUtilisateurs />} />
         <Route path="/aide" element={<PageAide />} />
       </Routes>
     </div>

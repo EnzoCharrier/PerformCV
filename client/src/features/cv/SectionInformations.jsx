@@ -57,7 +57,9 @@ export default function SectionInformations({ cv, rechargerCv }) {
             checked={visible}
             onChange={(evenement) => setVisible(evenement.target.checked)}
           />
-          <label htmlFor="cv-visible">Rendre mon CV visible par les enseignants</label>
+          <label htmlFor="cv-visible">
+            Rendre mon CV public (visible par tout le monde, avec ma photo mais sans mon e-mail)
+          </label>
         </div>
 
         <button type="submit">Enregistrer</button>

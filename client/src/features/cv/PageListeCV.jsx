@@ -1,41 +1,37 @@
-// Liste des CV rendus visibles par leurs auteurs (page réservée aux enseignants).
-// Le serveur ne renvoie que les CV visibles : le filtre se fait donc côté serveur.
-// Ici, on ajoute seulement une recherche et un filtre par année de BTS.
+// Liste des CV du site. Cette page est ouverte à tout le monde, même sans compte.
+// - Visiteurs et étudiants : les CV rendus publics, sans adresse e-mail (/api/public/cv).
+// - Administrateurs : tous les CV, avec une pastille "Non public" sur ceux qui ne le sont pas.
+// Ici : une recherche, un filtre par année de BTS et (admin) un filtre par visibilité.
 
 import './ListeCV.css';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { appelerApi } from '../../lib/api.js';
-import { supprimerJeton } from '../../lib/session.js';
+import { lireRoleConnecte } from '../../lib/roleConnecte.js';
 
 export default function PageListeCV() {
   const [listeDesCv, setListeDesCv] = useState(null);
+  const [estAdmin, setEstAdmin] = useState(false);
   const [messageErreur, setMessageErreur] = useState('');
   const [recherche, setRecherche] = useState('');
   const [anneeChoisie, setAnneeChoisie] = useState('');
-  const naviguer = useNavigate();
+  const [visibiliteChoisie, setVisibiliteChoisie] = useState('');
 
   useEffect(() => {
     async function chargerLaListe() {
       try {
-        setListeDesCv(await appelerApi('/cv'));
+        const admin = (await lireRoleConnecte()) === 'ADMIN';
+
+        // Un admin demande la liste complète, tous les autres la liste publique
+        setListeDesCv(await appelerApi(admin ? '/cv' : '/public/cv'));
+        setEstAdmin(admin);
       } catch (erreur) {
-        if (erreur.statut === 401) {
-          // Pas de jeton, ou jeton expiré : retour à la connexion
-          supprimerJeton();
-          naviguer('/connexion');
-          return;
-        }
-        if (erreur.statut === 403) {
-          setMessageErreur('Cette page est réservée aux enseignants.');
-          return;
-        }
         setMessageErreur(erreur.message);
       }
     }
 
     chargerLaListe();
-  }, [naviguer]);
+  }, []);
 
   if (messageErreur) {
     return (
@@ -62,17 +58,24 @@ export default function PageListeCV() {
 
     const correspondALaRecherche = contenu.includes(texteCherche);
     const correspondALAnnee = anneeChoisie === '' || String(anneeBTS) === anneeChoisie;
+    const correspondALaVisibilite =
+      visibiliteChoisie === '' || (visibiliteChoisie === 'public') === cv.visible;
 
-    return correspondALaRecherche && correspondALAnnee;
+    return correspondALaRecherche && correspondALAnnee && correspondALaVisibilite;
   });
 
   return (
     <main className="liste-cv">
       <header className="liste-cv__entete">
         <h1>CV des étudiants</h1>
-        <p className="liste-cv__compteur">
-          {cvAffiches.length} CV sur {listeDesCv.length}
-        </p>
+        <div className="liste-cv__entete-droite">
+          <p className="liste-cv__compteur">
+            {cvAffiches.length} CV sur {listeDesCv.length}
+          </p>
+          {estAdmin && (
+            <Link to="/admin/utilisateurs" className="liste-cv__lien">Gérer les utilisateurs</Link>
+          )}
+        </div>
       </header>
 
       <div className="liste-cv__outils">
@@ -99,10 +102,27 @@ export default function PageListeCV() {
             <option value="2">2e année</option>
           </select>
         </div>
+
+        {estAdmin && (
+          <div>
+            <label htmlFor="filtre-visibilite">Visibilité</label>
+            <select
+              id="filtre-visibilite"
+              value={visibiliteChoisie}
+              onChange={(evenement) => setVisibiliteChoisie(evenement.target.value)}
+            >
+              <option value="">Tous</option>
+              <option value="public">Publics</option>
+              <option value="prive">Non publics</option>
+            </select>
+          </div>
+        )}
       </div>
 
       {listeDesCv.length === 0 && (
-        <p className="liste-cv__vide">Aucun étudiant n'a encore rendu son CV visible.</p>
+        <p className="liste-cv__vide">
+          {estAdmin ? "Aucun CV n'a encore été créé." : "Aucun CV public pour l'instant."}
+        </p>
       )}
 
       {listeDesCv.length > 0 && cvAffiches.length === 0 && (
@@ -117,6 +137,7 @@ export default function PageListeCV() {
           return (
             <li key={cv.id}>
               <Link to={`/cv/${cv.id}`} className="liste-cv__carte">
+                {!cv.visible && <span className="badge badge--prive">Non public</span>}
                 {cv.photo ? (
                   <img className="liste-cv__photo" src={cv.photo} alt="" />
                 ) : (

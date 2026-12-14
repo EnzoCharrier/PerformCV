@@ -1,26 +1,6 @@
-/* ===== THÈME CLAIR / SOMBRE =====
-   light-dark(clair, sombre) choisit la couleur selon le thème actif.
-   Ces 3 lignes relient le bouton ThemeToggle (data-theme) à cette fonction.
-   Elles pourront être déplacées dans index.css plus tard. */
-:root { color-scheme: light dark; }
-:root[data-theme='light'] { color-scheme: light; }
-:root[data-theme='dark'] { color-scheme: dark; }
-
 /* ===== PAGE ===== */
 
 .edition-cv {
-  --accent: #3f5694;
-  --accent-fonce: #2f4075;
-  --accent-texte: light-dark(#3f5694, #9db4ff);
-  --orange: #ff7f00;
-  --carte: light-dark(#ffffff, #1b1f2e);
-  --carte-interne: light-dark(#f3f5fa, #252b40);
-  --champ: light-dark(#ffffff, #141828);
-  --bord: light-dark(#dde2ee, #323a55);
-  --texte-discret: light-dark(#5b6272, #a3abc2);
-  --danger: light-dark(#b42318, #ff9a8f);
-  --succes: light-dark(#176639, #7ee2a8);
-
   max-width: 1400px;
   margin: 0 auto;
   padding: 1.5rem;
@@ -71,7 +51,7 @@
   max-height: calc(100vh - 2rem);
   overflow-y: auto; /* utile seulement si le CV dépasse une page */
   padding: 1.5rem;
-  background: light-dark(#dfe4ee, #0e1019);
+  background: var(--bg-elevated);
   border: 1px solid var(--bord);
   border-radius: 14px;
 }
@@ -118,7 +98,7 @@
   width: 6px;
   height: 1.2em;
   border-radius: 3px;
-  background: linear-gradient(var(--orange), var(--accent));
+  background: linear-gradient(var(--primary-hover), var(--primary-active));
 }
 
 .edition-cv__formulaires h3 {

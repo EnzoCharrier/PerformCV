@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { appelerApi } from '../../lib/api.js';
 import { enregistrerJeton } from '../../lib/session.js';
+import './PageAuth.css';
 
 export default function PageConnexion() {
   // Ce que l'utilisateur est en train de taper
@@ -43,7 +44,7 @@ export default function PageConnexion() {
   }
 
   return (
-    <main>
+    <main className="page-auth">
       <h1>Connexion</h1>
 
       <form onSubmit={envoyerFormulaire}>
